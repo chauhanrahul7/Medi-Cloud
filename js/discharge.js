@@ -138,13 +138,10 @@ const Discharge = {
     container.innerHTML = `
       <div id="printableDischargeDoc" style="background: #ffffff; padding: 2.5rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: 'Plus Jakarta Sans', sans-serif;">
         <!-- Header -->
-        <div style="display: flex; justify-content: space-between; border-bottom: 2px solid var(--primary); padding-bottom: 1rem; margin-bottom: 1.5rem;">
-          <div style="display: flex; align-items: center; gap: 0.75rem;">
-            <div style="width: 44px; height: 44px; border-radius: 8px; background: var(--primary); color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 1.4rem;">
-              <i class="fa-solid fa-heart-pulse"></i>
-            </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--primary); padding-bottom: 1rem; margin-bottom: 1.5rem;">
+          <div style="display: flex; align-items: center; gap: 0.85rem;">
+            <img src="assets/images/logo.png" alt="Medi Cloud Logo" style="height: 46px; width: auto; object-fit: contain;">
             <div>
-              <div style="font-size: 1.4rem; font-weight: 800; color: var(--primary-900);">MEDI CLOUD HOSPITAL</div>
               <div style="font-size: 0.8rem; color: var(--text-muted);">Inpatient Clinical Discharge & Treatment Summary</div>
             </div>
           </div>

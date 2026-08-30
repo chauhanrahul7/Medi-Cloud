@@ -82,13 +82,10 @@ const App = {
     ];
 
     let navHtml = `
-      <div class="sidebar-header">
-        <a href="dashboard.html" class="brand-logo">
-          <i class="fa-solid fa-heart-pulse"></i>
-          <div>
-            <span>MEDI CLOUD</span>
-            <span class="badge-prototype">PROTOTYPE</span>
-          </div>
+      <div class="sidebar-header" style="padding: 0.75rem 1rem;">
+        <a href="dashboard.html" class="brand-logo" style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+          <img src="assets/images/logo.png" alt="Medi Cloud Logo" style="height: 36px; width: auto; object-fit: contain; background: #ffffff; padding: 3px 8px; border-radius: 6px;">
+          <span class="badge-prototype" style="font-size: 0.65rem;">PORTAL</span>
         </a>
       </div>
       <div class="sidebar-nav">

@@ -100,12 +100,9 @@ const DigitalReports = {
       <div id="printableReportDoc" style="background: #ffffff; padding: 2rem; border-radius: var(--radius-md); border: 1px solid var(--border-color); font-family: 'Plus Jakarta Sans', sans-serif;">
         <!-- Hospital Header -->
         <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid var(--primary); padding-bottom: 1.25rem; margin-bottom: 1.5rem;">
-          <div style="display: flex; align-items: center; gap: 0.75rem;">
-            <div style="width: 44px; height: 44px; border-radius: 8px; background: var(--primary); color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 1.4rem;">
-              <i class="fa-solid fa-heart-pulse"></i>
-            </div>
+          <div style="display: flex; align-items: center; gap: 0.85rem;">
+            <img src="assets/images/logo.png" alt="Medi Cloud Logo" style="height: 48px; width: auto; object-fit: contain;">
             <div>
-              <div style="font-size: 1.4rem; font-weight: 800; color: var(--primary-900);">MEDI CLOUD HOSPITAL</div>
               <div style="font-size: 0.75rem; color: var(--text-muted);">Department of Diagnostic Pathology & Clinical Imaging • Meerut, UP</div>
             </div>
           </div>

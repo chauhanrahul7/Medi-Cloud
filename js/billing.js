@@ -298,11 +298,13 @@ const Billing = {
     container.innerHTML = `
       <div id="printableInvoiceDoc" style="background: #ffffff; padding: 2.5rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: 'Plus Jakarta Sans', sans-serif;">
         <!-- Header -->
-        <div style="display: flex; justify-content: space-between; border-bottom: 2px solid var(--primary); padding-bottom: 1rem; margin-bottom: 1.5rem;">
-          <div>
-            <div style="font-size: 1.5rem; font-weight: 800; color: var(--primary-900);">MEDI CLOUD HOSPITAL</div>
-            <div style="font-size: 0.8rem; color: var(--text-muted);">GSTIN: 09AAACM1234F1Z8 • Hospital Tax Invoice</div>
-            <div style="font-size: 0.75rem; color: var(--text-light); margin-top: 0.25rem;">Medical Enclave, Meerut, Uttar Pradesh, India - 250002</div>
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--primary); padding-bottom: 1rem; margin-bottom: 1.5rem;">
+          <div style="display: flex; align-items: center; gap: 1rem;">
+            <img src="assets/images/logo.png" alt="Medi Cloud Logo" style="height: 52px; width: auto; object-fit: contain;">
+            <div>
+              <div style="font-size: 0.8rem; color: var(--text-muted);">GSTIN: 09AAACM1234F1Z8 • Hospital Tax Invoice</div>
+              <div style="font-size: 0.75rem; color: var(--text-light); margin-top: 0.15rem;">Medical Enclave, Meerut, Uttar Pradesh, India - 250002</div>
+            </div>
           </div>
           <div style="text-align: right;">
             <div style="font-size: 1.3rem; font-weight: 800; color: var(--primary-700);">INVOICE</div>
