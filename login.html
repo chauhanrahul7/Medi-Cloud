@@ -166,14 +166,35 @@
     }
 
     @media (max-width: 768px) {
+      body {
+        padding: 0.75rem 0.5rem;
+      }
       .login-container {
         grid-template-columns: 1fr;
+        border-radius: var(--radius-lg);
       }
       .login-brand-panel {
-        padding: 2rem 1.5rem;
+        padding: 1.75rem 1.25rem;
       }
       .login-form-panel {
-        padding: 2rem 1.5rem;
+        padding: 1.75rem 1.25rem;
+      }
+      .brand-hero-title {
+        font-size: 1.6rem;
+      }
+      .feature-list {
+        margin: 1.25rem 0;
+        gap: 0.65rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .demo-buttons-grid {
+        grid-template-columns: 1fr;
+      }
+      .btn-demo-role {
+        padding: 0.65rem;
+        font-size: 0.85rem;
       }
     }
   </style>

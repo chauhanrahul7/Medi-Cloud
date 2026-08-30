@@ -347,6 +347,16 @@ const App = {
         sidebar.classList.remove('sidebar-open');
         overlay.classList.remove('active');
       });
+
+      // Auto-close on link click in mobile view
+      sidebar.querySelectorAll('.nav-link').forEach(link => {
+        link.addEventListener('click', () => {
+          if (window.innerWidth <= 992) {
+            sidebar.classList.remove('sidebar-open');
+            overlay.classList.remove('active');
+          }
+        });
+      });
     }
   },
 
