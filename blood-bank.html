@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medi Cloud — Hospital Blood Bank & Component Inventory</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Shared Sidebar -->
+    <aside class="app-sidebar" id="appSidebar"></aside>
+
+    <!-- Main Content Area -->
+    <div class="app-main">
+      <!-- Shared Topbar -->
+      <header class="app-topbar" id="appTopbar"></header>
+
+      <!-- Page Content -->
+      <main class="page-content">
+        <!-- Page Header -->
+        <div class="page-header">
+          <div class="page-title-group">
+            <h1><i class="fa-solid fa-droplet" style="color: var(--danger);"></i> Blood Bank & Transfusion Component Inventory</h1>
+            <p>Real-time units tracking across all 8 ABO/Rh blood groups, reserved surgical units, and donor logs.</p>
+          </div>
+        </div>
+
+        <!-- Low Stock Alert Banner -->
+        <div class="critical-alert-banner" style="background: var(--danger-light); border-color: #fca5a5; color: var(--danger-dark);">
+          <i class="fa-solid fa-triangle-exclamation" style="font-size: 1.1rem;"></i>
+          <div>
+            <b>BLOOD RESERVE NOTICE:</b> Negative Rh blood groups (<b>O-</b>, <b>B-</b>, <b>AB-</b>) are below minimum emergency reserves. Voluntary donation drive scheduled.
+          </div>
+        </div>
+
+        <!-- Blood Grid -->
+        <div class="blood-bank-grid" id="bloodBankGrid"></div>
+      </main>
+
+      <!-- App Footer -->
+      <footer class="app-footer">
+        <div>&copy; 2026 <b>Medi Cloud Hospital</b> — "Smarter Healthcare. Connected Care."</div>
+        <div>Prototype Version 1.0.0</div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Update Blood Stock Modal -->
+  <div class="modal-overlay" id="updateBloodModal">
+    <div class="modal-content" style="max-width: 440px;">
+      <div class="modal-header">
+        <div class="modal-title"><i class="fa-solid fa-droplet" style="color: var(--danger);"></i> <span id="bloodGroupTitle">Update Stock</span></div>
+        <button class="btn-close-modal" onclick="Utils.closeModal('updateBloodModal')">&times;</button>
+      </div>
+      <form onsubmit="BloodBank.saveBloodStock(event)">
+        <div class="modal-body">
+          <input type="hidden" id="bloodGroupHidden">
+          <div class="form-grid single-col">
+            <div class="form-group">
+              <label class="form-label">Available Units in Storage <span class="req">*</span></label>
+              <input type="number" id="bloodUnitsInput" class="form-control" min="0" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Reserved Units for OT / Surgeries</label>
+              <input type="number" id="bloodReservedInput" class="form-control" min="0" required>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="Utils.closeModal('updateBloodModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Update Blood Units</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="js/demo-data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/blood-bank.js"></script>
+</body>
+</html>

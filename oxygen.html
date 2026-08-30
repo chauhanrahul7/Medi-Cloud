@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medi Cloud — Oxygen Supply & Gas Telemetry</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Shared Sidebar -->
+    <aside class="app-sidebar" id="appSidebar"></aside>
+
+    <!-- Main Content Area -->
+    <div class="app-main">
+      <!-- Shared Topbar -->
+      <header class="app-topbar" id="appTopbar"></header>
+
+      <!-- Page Content -->
+      <main class="page-content">
+        <!-- Page Header -->
+        <div class="page-header">
+          <div class="page-title-group">
+            <h1><i class="fa-solid fa-lungs" style="color: var(--primary);"></i> Hospital Oxygen Supply & Cylinder Telemetry</h1>
+            <p>Real-time telemetry of medical oxygen cylinders, manifold pipeline reserves, patient allocation, and refilling logistics.</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-primary" onclick="Oxygen.openAddModal()">
+              <i class="fa-solid fa-plus"></i> Add Oxygen Cylinder
+            </button>
+          </div>
+        </div>
+
+        <!-- Critical Low-Stock Warning Alert Banner -->
+        <div class="critical-alert-banner" id="oxygenCriticalAlert" style="display: none;"></div>
+
+        <!-- 4 Stats Cards Grid -->
+        <div class="stats-grid" id="oxygenStatsGrid"></div>
+
+        <!-- Live Volume Card -->
+        <div class="card" style="padding: 1.25rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+            <div style="font-weight: 800; font-size: 1.1rem; color: var(--text-main);">
+              <i class="fa-solid fa-gauge-high" style="color: var(--primary);"></i> Overall Available Volume Reserve: <span id="oxygenTotalLitresDisplay" style="color: var(--primary-700);">18,500 Litres</span>
+            </div>
+            <span class="badge badge-success">Hospital Main Pipeline Active</span>
+          </div>
+          <div class="oxygen-progress-bar" style="height: 12px; background: var(--border-light);">
+            <div class="oxygen-progress-fill" id="oxygenMainProgress" style="width: 75%;"></div>
+          </div>
+        </div>
+
+        <!-- Tabs Nav (Cylinders Inventory vs Usage History) -->
+        <div class="tab-nav">
+          <button class="tab-btn active" id="tabBtnCylinders" onclick="Oxygen.switchTab('cylinders')">
+            <i class="fa-solid fa-list-check"></i> Cylinders Inventory
+          </button>
+          <button class="tab-btn" id="tabBtnUsage" onclick="Oxygen.switchTab('usage')">
+            <i class="fa-solid fa-clock-rotate-left"></i> Usage & Patient Allocation Log
+          </button>
+        </div>
+
+        <!-- Tab 1: Cylinders Inventory Table -->
+        <div id="tabPaneCylinders">
+          <div class="table-container">
+            <div class="table-toolbar">
+              <div class="table-search-input">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="oxygenSearchInput" placeholder="Search cylinder ID, location or patient...">
+              </div>
+
+              <div class="table-filter-group">
+                <select class="table-select" id="oxygenTypeFilter">
+                  <option value="ALL">All Types</option>
+                  <option value="Type D">Type D (High Pressure 1500L)</option>
+                  <option value="Type B">Type B (Portable 400L)</option>
+                  <option value="Jumbo">Jumbo Bulk Cylinder</option>
+                  <option value="Liquid">Liquid LOX Dura Tank</option>
+                </select>
+
+                <select class="table-select" id="oxygenStatusFilter">
+                  <option value="ALL">All Statuses</option>
+                  <option value="Available">Available (Ready)</option>
+                  <option value="In Use">In Active Use</option>
+                  <option value="Empty">Empty (Depleted)</option>
+                  <option value="Refilling">Refilling at Plant</option>
+                  <option value="Maintenance">Maintenance</option>
+                </select>
+              </div>
+            </div>
+
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Cylinder ID</th>
+                  <th>Cylinder Type</th>
+                  <th>Total Capacity</th>
+                  <th>Live Quantity</th>
+                  <th>Status</th>
+                  <th>Location</th>
+                  <th>Assigned Patient</th>
+                  <th>Last Refill</th>
+                  <th>Inspection</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="oxygenTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tab 2: Usage History Table -->
+        <div id="tabPaneUsage" style="display: none;">
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Log ID</th>
+                  <th>Cylinder</th>
+                  <th>Patient Name</th>
+                  <th>Ward / Room</th>
+                  <th>Prescribing Doctor</th>
+                  <th>Oxygen Delivered</th>
+                  <th>Start Timestamp</th>
+                </tr>
+              </thead>
+              <tbody id="oxygenUsageTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+
+      <!-- App Footer -->
+      <footer class="app-footer">
+        <div>&copy; 2026 <b>Medi Cloud Hospital</b> — "Smarter Healthcare. Connected Care."</div>
+        <div>Prototype Version 1.0.0</div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Add Cylinder Modal -->
+  <div class="modal-overlay" id="addCylinderModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title"><i class="fa-solid fa-plus"></i> Add Oxygen Cylinder</div>
+        <button class="btn-close-modal" onclick="Utils.closeModal('addCylinderModal')">&times;</button>
+      </div>
+      <form id="addCylinderForm" onsubmit="Oxygen.saveCylinder(event)">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group full-width">
+              <label class="form-label">Cylinder Classification Type <span class="req">*</span></label>
+              <select id="addCylType" class="form-control" required>
+                <option value="Type D (High Pressure)">Type D (High Pressure - 1,500 L)</option>
+                <option value="Type B (Portable)">Type B (Portable Emergency - 400 L)</option>
+                <option value="Jumbo Cylinder (Bulk)">Jumbo Bulk Cylinder (7,000 L)</option>
+                <option value="Liquid Oxygen Dura">Liquid LOX Dura Tank (10,000 L)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Total Gas Capacity (Litres) <span class="req">*</span></label>
+              <input type="number" id="addCylCapacity" class="form-control" value="1500" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Storage Location / Bay</label>
+              <input type="text" id="addCylLocation" class="form-control" placeholder="e.g. O2 Main Manifold Depot">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="Utils.closeModal('addCylinderModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Register Cylinder</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Assign Oxygen Modal -->
+  <div class="modal-overlay" id="assignOxygenModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title"><i class="fa-solid fa-user-plus"></i> Assign Oxygen Cylinder</div>
+        <button class="btn-close-modal" onclick="Utils.closeModal('assignOxygenModal')">&times;</button>
+      </div>
+      <form onsubmit="Oxygen.saveAssignment(event)">
+        <div class="modal-body">
+          <input type="hidden" id="assignCylinderHiddenId">
+          <div style="background: var(--primary-50); border: 1px solid var(--primary-200); padding: 0.75rem 1rem; border-radius: var(--radius-sm); margin-bottom: 1.25rem; font-size: 0.85rem;">
+            Assigning Cylinder: <b id="assignCylinderIdDisplay">MC-O2-01</b>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group full-width">
+              <label class="form-label">Select Patient <span class="req">*</span></label>
+              <select id="assignPatientSelect" class="form-control" required></select>
+            </div>
+
+            <div class="form-group full-width">
+              <label class="form-label">Target Ward / Emergency Bay <span class="req">*</span></label>
+              <input type="text" id="assignWardInput" class="form-control" placeholder="e.g. ICU Bed 03, ER Bay 1" required>
+            </div>
+
+            <div class="form-group full-width">
+              <label class="form-label">Clinical Administration Notes</label>
+              <input type="text" id="assignNotesInput" class="form-control" placeholder="e.g. High flow nasal cannula @ 4L/min">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="Utils.closeModal('assignOxygenModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Assign to Patient</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="js/demo-data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/oxygen.js"></script>
+</body>
+</html>

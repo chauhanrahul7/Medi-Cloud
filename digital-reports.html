@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medi Cloud — Digital Diagnostic & Lab Reports</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Shared Sidebar -->
+    <aside class="app-sidebar" id="appSidebar"></aside>
+
+    <!-- Main Content Area -->
+    <div class="app-main">
+      <!-- Shared Topbar -->
+      <header class="app-topbar" id="appTopbar"></header>
+
+      <!-- Page Content -->
+      <main class="page-content">
+        <!-- Page Header -->
+        <div class="page-header">
+          <div class="page-title-group">
+            <h1><i class="fa-solid fa-file-waveform" style="color: var(--primary);"></i> Digital Diagnostic & Lab Reports</h1>
+            <p>Pathology blood panels, radiology scans (MRI, CT, X-Ray), microbiology cultures, and clinical observations.</p>
+          </div>
+          <div class="page-actions">
+            <a href="laboratory.html" class="btn btn-outline-primary">
+              <i class="fa-solid fa-vials"></i> Lab Workflow Engine
+            </a>
+          </div>
+        </div>
+
+        <!-- Table Container -->
+        <div class="table-container">
+          <div class="table-toolbar">
+            <div class="table-search-input">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="reportSearchInput" placeholder="Search by patient, test name or report ID...">
+            </div>
+
+            <div class="table-filter-group">
+              <select class="table-select" id="reportDeptFilter">
+                <option value="ALL">All Departments</option>
+                <option value="Pathology">Pathology</option>
+                <option value="Biochemistry">Biochemistry</option>
+                <option value="Radiology & Imaging">Radiology & Imaging</option>
+                <option value="Microbiology">Microbiology</option>
+                <option value="Critical Care Lab">Critical Care Lab</option>
+              </select>
+
+              <select class="table-select" id="reportStatusFilter">
+                <option value="ALL">All Statuses</option>
+                <option value="Verified">Verified & Signed</option>
+                <option value="Completed">Completed</option>
+                <option value="Processing">Processing</option>
+                <option value="Pending">Pending</option>
+              </select>
+
+              <span class="badge badge-neutral" id="reportCountBadge" style="padding: 0.5rem 0.85rem;">Loading...</span>
+            </div>
+          </div>
+
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Report ID</th>
+                <th>Patient Details</th>
+                <th>Diagnostic Test Name</th>
+                <th>Doctor</th>
+                <th>Date</th>
+                <th>Findings Summary</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="reportsTableBody"></tbody>
+          </table>
+        </div>
+      </main>
+
+      <!-- App Footer -->
+      <footer class="app-footer">
+        <div>&copy; 2026 <b>Medi Cloud Hospital</b> — "Smarter Healthcare. Connected Care."</div>
+        <div>Prototype Version 1.0.0</div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Full Digital Report Viewer Modal -->
+  <div class="modal-overlay" id="reportViewerModal">
+    <div class="modal-content modal-lg">
+      <div class="modal-header">
+        <div class="modal-title"><i class="fa-solid fa-file-medical"></i> Official Diagnostic Report Viewer</div>
+        <button class="btn-close-modal" onclick="Utils.closeModal('reportViewerModal')">&times;</button>
+      </div>
+      <div class="modal-body" id="reportViewerContainer"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="DigitalReports.printCurrentReport()">
+          <i class="fa-solid fa-print"></i> Print Report
+        </button>
+        <button type="button" class="btn btn-outline-primary" onclick="DigitalReports.downloadPdfSimulation()">
+          <i class="fa-solid fa-file-pdf"></i> Download PDF
+        </button>
+        <button type="button" class="btn btn-primary" onclick="Utils.closeModal('reportViewerModal')">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="js/demo-data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/digital-reports.js"></script>
+</body>
+</html>

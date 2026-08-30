@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medi Cloud — Reports & Clinical Analytics</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Shared Sidebar -->
+    <aside class="app-sidebar" id="appSidebar"></aside>
+
+    <!-- Main Content Area -->
+    <div class="app-main">
+      <!-- Shared Topbar -->
+      <header class="app-topbar" id="appTopbar"></header>
+
+      <!-- Page Content -->
+      <main class="page-content">
+        <!-- Page Header -->
+        <div class="page-header">
+          <div class="page-title-group">
+            <h1><i class="fa-solid fa-chart-line" style="color: var(--primary);"></i> Reports & Executive Healthcare Analytics</h1>
+            <p>Epidemiological trends, bed occupancy metrics, pharmacy consumption rates, and financial performance.</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-secondary" onclick="window.print()">
+              <i class="fa-solid fa-print"></i> Export Analytics Report
+            </button>
+          </div>
+        </div>
+
+        <!-- 2x3 Grid of Charts -->
+        <div class="dashboard-grid-even">
+          <!-- Chart 1: Patient Census Influx -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fa-solid fa-users" style="color: var(--primary);"></i> Patient Census & Influx Trends (2026)</div>
+            </div>
+            <div class="card-body">
+              <div class="chart-card-body">
+                <canvas id="analyticsPatientTrendsChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chart 2: Revenue -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fa-solid fa-indian-rupee-sign" style="color: var(--success-dark);"></i> Monthly Gross Revenue (in Lakhs ₹)</div>
+            </div>
+            <div class="card-body">
+              <div class="chart-card-body">
+                <canvas id="analyticsRevenueChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chart 3: Appointment Fulfillment Breakdown -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fa-solid fa-calendar-check" style="color: var(--teal-600);"></i> Appointment Fulfillment Status</div>
+            </div>
+            <div class="card-body">
+              <div class="chart-card-body">
+                <canvas id="analyticsAptChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chart 4: Department Workload -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fa-solid fa-sitemap" style="color: var(--purple);"></i> Department Patient Distribution</div>
+            </div>
+            <div class="card-body">
+              <div class="chart-card-body">
+                <canvas id="analyticsDeptChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chart 5: Pharmacy Top Dispensed Drugs -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fa-solid fa-pills" style="color: var(--warning-dark);"></i> High-Volume Pharmaceutical Dispensing</div>
+            </div>
+            <div class="card-body">
+              <div class="chart-card-body">
+                <canvas id="analyticsPharmacyChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chart 6: Oxygen Hourly Telemetry -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fa-solid fa-lungs" style="color: #0284c7;"></i> Medical Oxygen Hourly Demand Curve</div>
+            </div>
+            <div class="card-body">
+              <div class="chart-card-body">
+                <canvas id="analyticsOxygenChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- App Footer -->
+      <footer class="app-footer">
+        <div>&copy; 2026 <b>Medi Cloud Hospital</b> — "Smarter Healthcare. Connected Care."</div>
+        <div>Prototype Version 1.0.0</div>
+      </footer>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="js/demo-data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/reports.js"></script>
+</body>
+</html>

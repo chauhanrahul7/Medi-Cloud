@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medi Cloud — Hospital Management System Login</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <style>
+    body {
+      background: linear-gradient(135deg, #062e24 0%, #0f172a 50%, #064e3b 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .login-container {
+      width: 100%;
+      max-width: 960px;
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      background: #ffffff;
+      border-radius: var(--radius-xl);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .login-brand-panel {
+      background: linear-gradient(145deg, #059669, #047857);
+      color: #ffffff;
+      padding: 3rem 2.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-brand-panel::after {
+      content: '';
+      position: absolute;
+      bottom: -40px;
+      right: -40px;
+      width: 240px;
+      height: 240px;
+      background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    .brand-hero-title {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      margin-bottom: 0.75rem;
+    }
+
+    .brand-hero-tagline {
+      font-size: 0.95rem;
+      opacity: 0.9;
+      line-height: 1.5;
+    }
+
+    .feature-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin: 2rem 0;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .feature-item i {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-full);
+      background: rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+    }
+
+    .hospital-meta-tag {
+      font-size: 0.8rem;
+      opacity: 0.75;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .login-form-panel {
+      padding: 3rem 2.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: #ffffff;
+    }
+
+    .login-header-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 0.35rem;
+    }
+
+    .login-header-sub {
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .demo-accounts-ribbon {
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .demo-accounts-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.75rem;
+    }
+
+    .demo-buttons-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.5rem;
+    }
+
+    .btn-demo-role {
+      padding: 0.5rem 0.65rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      transition: all var(--transition-fast);
+    }
+
+    .btn-demo-role:hover {
+      background: var(--primary-50);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 768px) {
+      .login-container {
+        grid-template-columns: 1fr;
+      }
+      .login-brand-panel {
+        padding: 2rem 1.5rem;
+      }
+      .login-form-panel {
+        padding: 2rem 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-container">
+    <!-- Left Brand Hero Panel -->
+    <div class="login-brand-panel">
+      <div>
+        <div class="brand-logo" style="margin-bottom: 2rem;">
+          <i class="fa-solid fa-heart-pulse"></i>
+          <div>
+            <span>MEDI CLOUD</span>
+            <span class="badge-prototype" style="background: rgba(255,255,255,0.2); color: #fff; border-color: rgba(255,255,255,0.4);">ENTERPRISE</span>
+          </div>
+        </div>
+
+        <div class="brand-hero-title">Smarter Healthcare.<br>Connected Care.</div>
+        <div class="brand-hero-tagline">
+          Cloud-based hospital management prototype with real-time oxygen monitoring, beds telemetry, pharmacy inventory, and digital EHR.
+        </div>
+
+        <div class="feature-list">
+          <div class="feature-item">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>Role-Based Secure Access & EHR Telemetry</span>
+          </div>
+          <div class="feature-item">
+            <i class="fa-solid fa-lungs"></i>
+            <span>Real-time Oxygen & ICU Bed Capacity Matrix</span>
+          </div>
+          <div class="feature-item">
+            <i class="fa-solid fa-receipt"></i>
+            <span>Integrated Billing, Labs & Digital Prescriptions</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hospital-meta-tag">
+        <i class="fa-solid fa-hospital"></i>
+        <span>Medi Cloud Hospital • Meerut, UP (Emergency: 108)</span>
+      </div>
+    </div>
+
+    <!-- Right Login Form Panel -->
+    <div class="login-form-panel">
+      <div style="margin-bottom: 1.25rem;">
+        <a href="index.html" style="font-size: 0.8rem; font-weight: 700; color: var(--primary); display: inline-flex; align-items: center; gap: 0.4rem;">
+          <i class="fa-solid fa-arrow-left"></i> Back to Home Page
+        </a>
+      </div>
+      <div class="login-header-title">Welcome Back</div>
+      <div class="login-header-sub">Sign in to your hospital dashboard account</div>
+
+      <form id="loginForm" onsubmit="handleLoginSubmit(event)">
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label class="form-label" for="loginEmail">Email Address <span class="req">*</span></label>
+          <div style="position: relative;">
+            <input type="email" id="loginEmail" class="form-control" placeholder="name@medicloud.com" required value="admin@medicloud.com">
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <label class="form-label" for="loginPassword">Password <span class="req">*</span></label>
+            <a href="javascript:void(0)" onclick="openForgotModal()" style="font-size: 0.78rem; color: var(--primary);">Forgot password?</a>
+          </div>
+          <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" required value="admin123">
+        </div>
+
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem;">
+          <label style="display: flex; align-items: center; gap: 0.45rem; font-size: 0.85rem; color: var(--text-muted); cursor: pointer;">
+            <input type="checkbox" id="rememberMe" checked>
+            <span>Remember me on this device</span>
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.75rem;">
+          <i class="fa-solid fa-right-to-bracket"></i> Sign In to Medi Cloud
+        </button>
+      </form>
+
+      <!-- 1-Click Demo Login Shortcuts -->
+      <div class="demo-accounts-ribbon">
+        <div class="demo-accounts-title"><i class="fa-solid fa-key"></i> Quick Demo Access (1-Click Login)</div>
+        <div class="demo-buttons-grid">
+          <button type="button" class="btn-demo-role" onclick="quickLogin('Admin')">
+            <i class="fa-solid fa-user-shield" style="color: var(--primary);"></i>
+            <span>Admin</span>
+          </button>
+          <button type="button" class="btn-demo-role" onclick="quickLogin('Doctor')">
+            <i class="fa-solid fa-user-doctor" style="color: var(--teal-500);"></i>
+            <span>Doctor</span>
+          </button>
+          <button type="button" class="btn-demo-role" onclick="quickLogin('Receptionist')">
+            <i class="fa-solid fa-hospital-user" style="color: var(--warning);"></i>
+            <span>Receptionist</span>
+          </button>
+          <button type="button" class="btn-demo-role" onclick="quickLogin('Patient')">
+            <i class="fa-solid fa-bed" style="color: var(--purple);"></i>
+            <span>Patient</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Forgot Password Modal -->
+  <div class="modal-overlay" id="forgotModal">
+    <div class="modal-content" style="max-width: 420px;">
+      <div class="modal-header">
+        <div class="modal-title"><i class="fa-solid fa-key"></i> Reset Password</div>
+        <button class="btn-close-modal" onclick="Utils.closeModal('forgotModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+          In this prototype, password recovery is simulated. Enter your email to receive temporary credentials.
+        </p>
+        <div class="form-group">
+          <label class="form-label">Hospital Email</label>
+          <input type="email" id="forgotEmail" class="form-control" placeholder="user@medicloud.com">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="Utils.closeModal('forgotModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="simulatePasswordReset()">Send Reset Link</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="js/demo-data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/utils.js"></script>
+  <script>
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const pass = document.getElementById('loginPassword').value;
+
+      const res = Auth.login(email, pass);
+      if (res.success) {
+        Utils.showSuccess(`Welcome, ${res.user.name}! Redirecting...`);
+        setTimeout(() => {
+          window.location.href = 'dashboard.html';
+        }, 600);
+      } else {
+        Utils.showError(res.message);
+      }
+    }
+
+    function quickLogin(role) {
+      const res = Auth.loginAs(role);
+      if (res.success) {
+        Utils.showSuccess(`Logged in as demo ${role}: ${res.user.name}`);
+        setTimeout(() => {
+          window.location.href = 'dashboard.html';
+        }, 500);
+      }
+    }
+
+    function openForgotModal() {
+      Utils.openModal('forgotModal');
+    }
+
+    function simulatePasswordReset() {
+      Utils.closeModal('forgotModal');
+      Utils.showSuccess('Reset instructions sent to your email (Demo: use default password)');
+    }
+  </script>
+</body>
+</html>

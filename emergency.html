@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medi Cloud — Emergency & Trauma Triage Center</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Shared Sidebar -->
+    <aside class="app-sidebar" id="appSidebar"></aside>
+
+    <!-- Main Content Area -->
+    <div class="app-main">
+      <!-- Shared Topbar -->
+      <header class="app-topbar" id="appTopbar"></header>
+
+      <!-- Page Content -->
+      <main class="page-content">
+        <!-- Page Header -->
+        <div class="page-header">
+          <div class="page-title-group">
+            <h1><i class="fa-solid fa-truck-medical" style="color: var(--danger);"></i> Emergency Room (ER) & Trauma Triage Center</h1>
+            <p>24x7 Critical resuscitation bay, rapid trauma admissions, emergency oxygen telemetry, and triage prioritization.</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-danger" onclick="Emergency.openRapidAdmitModal()">
+              <i class="fa-solid fa-bolt"></i> Rapid ER Admit
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 ER Stats Cards Grid -->
+        <div class="stats-grid">
+          <div class="stat-card" style="border-left: 4px solid var(--danger);">
+            <div class="stat-info">
+              <span class="stat-label">Critical Level 1 Cases</span>
+              <span class="stat-value" style="color: var(--danger-dark);">3</span>
+              <span class="stat-trend down"><i class="fa-solid fa-triangle-exclamation"></i> Immediate resuscitation</span>
+            </div>
+            <div class="stat-icon red"><i class="fa-solid fa-heart-pulse"></i></div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-info">
+              <span class="stat-label">Trauma Cases Today</span>
+              <span class="stat-value">12</span>
+              <span class="stat-trend neutral">Since 00:00 hrs</span>
+            </div>
+            <div class="stat-icon orange"><i class="fa-solid fa-truck-medical"></i></div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-info">
+              <span class="stat-label">Available ICU Beds</span>
+              <span class="stat-value" style="color: var(--success);">6</span>
+              <span class="stat-trend up"><i class="fa-solid fa-check"></i> Ventilator ready</span>
+            </div>
+            <div class="stat-icon green"><i class="fa-solid fa-bed-pulse"></i></div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-info">
+              <span class="stat-label">Oxygen Ready (Cylinders)</span>
+              <span class="stat-value" style="color: var(--primary);">72</span>
+              <span class="stat-trend up">Manifold at 100%</span>
+            </div>
+            <div class="stat-icon blue"><i class="fa-solid fa-lungs"></i></div>
+          </div>
+        </div>
+
+        <!-- Emergency Duty Medical Roster -->
+        <div class="card" style="background: linear-gradient(135deg, #0f172a, #1e293b); color: #ffffff;">
+          <div class="card-body" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+            <div style="display: flex; align-items: center; gap: 1rem;">
+              <div style="width: 48px; height: 48px; border-radius: var(--radius-full); background: var(--danger); color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 1.35rem;">
+                <i class="fa-solid fa-user-doctor"></i>
+              </div>
+              <div>
+                <div style="font-size: 1.15rem; font-weight: 800;">Dr. Farhan Akhtar (Chief Emergency Physician & Trauma Surgeon)</div>
+                <div style="font-size: 0.8rem; color: #94a3b8;">On Duty: 24x7 ER Station A • Emergency Hotline: Ext. 108</div>
+              </div>
+            </div>
+            <div style="display: flex; gap: 0.75rem;">
+              <a href="oxygen.html" class="btn btn-outline-primary btn-sm" style="color: #38bdf8; border-color: rgba(56, 189, 248, 0.4);">
+                <i class="fa-solid fa-lungs"></i> Oxygen Live
+              </a>
+              <a href="beds.html" class="btn btn-outline-primary btn-sm" style="color: #6ee7b7; border-color: rgba(110, 231, 183, 0.4);">
+                <i class="fa-solid fa-bed"></i> Bed Matrix
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Emergency Patients Live Triage Registry -->
+        <div class="table-container">
+          <div class="table-toolbar">
+            <div style="font-size: 1rem; font-weight: 700; color: var(--text-main);">
+              <i class="fa-solid fa-triangle-exclamation" style="color: var(--danger);"></i> Active Emergency Department Admissions
+            </div>
+          </div>
+
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Patient Details</th>
+                <th>Arrival Time</th>
+                <th>Condition / Diagnosis</th>
+                <th>Triage Priority Level</th>
+                <th>Attending Doctor</th>
+                <th>Allocated Bed</th>
+                <th>O2 Requirement</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="emergencyTableBody"></tbody>
+          </table>
+        </div>
+      </main>
+
+      <!-- App Footer -->
+      <footer class="app-footer">
+        <div>&copy; 2026 <b>Medi Cloud Hospital</b> — "Smarter Healthcare. Connected Care."</div>
+        <div>Prototype Version 1.0.0</div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Rapid Admit Modal -->
+  <div class="modal-overlay" id="rapidAdmitModal">
+    <div class="modal-content">
+      <div class="modal-header" style="background: var(--danger-light); border-bottom-color: #fca5a5;">
+        <div class="modal-title" style="color: var(--danger-dark);"><i class="fa-solid fa-bolt"></i> Rapid Emergency Room Admission</div>
+        <button class="btn-close-modal" onclick="Utils.closeModal('rapidAdmitModal')">&times;</button>
+      </div>
+      <form onsubmit="Emergency.saveRapidAdmit(event)">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group full-width">
+              <label class="form-label">Patient Name <span class="req">*</span></label>
+              <input type="text" id="rapidPatientName" class="form-control" placeholder="e.g. Unknown Trauma Victim / Name" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Triage Priority <span class="req">*</span></label>
+              <select id="rapidPriority" class="form-control" required>
+                <option value="Critical">🔴 Critical Level 1 (Immediate Resuscitation)</option>
+                <option value="High">🟠 High Level 2 (Within 10 mins)</option>
+                <option value="Medium">🟡 Medium Level 3 (Urgent)</option>
+                <option value="Low">🟢 Low Level 4 (Non-urgent)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Assigned ER Bed <span class="req">*</span></label>
+              <select id="rapidBed" class="form-control" required>
+                <option value="EMG-01">EMG-01 (Trauma Bay 1)</option>
+                <option value="EMG-02">EMG-02 (Trauma Bay 2)</option>
+                <option value="ICU-01">ICU-01 (Ventilator Bay)</option>
+                <option value="ICU-02">ICU-02 (Critical Bay)</option>
+              </select>
+            </div>
+
+            <div class="form-group full-width">
+              <label class="form-label">Clinical Presentation & Trauma Diagnosis <span class="req">*</span></label>
+              <textarea id="rapidDiagnosis" class="form-control" placeholder="e.g. Blunt trauma post road accident, acute respiratory arrest..." required></textarea>
+            </div>
+
+            <div class="form-group full-width">
+              <label class="form-label">Oxygen Delivery Required</label>
+              <select id="rapidOxygen" class="form-control">
+                <option value="High Flow O2 (15 L/min)">High Flow Non-Rebreather Mask (15 L/min)</option>
+                <option value="Nasal Cannula (4 L/min)">Nasal Cannula (4 L/min)</option>
+                <option value="Mechanical Ventilator">Mechanical Invasive Ventilation</option>
+                <option value="None">Room Air</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="Utils.closeModal('rapidAdmitModal')">Cancel</button>
+          <button type="submit" class="btn btn-danger"><i class="fa-solid fa-bolt"></i> Execute Rapid Admission</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="js/demo-data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    const Emergency = {
+      init() {
+        this.renderTable();
+      },
+
+      renderTable() {
+        const patients = StorageManager.getAll('patients').filter(p => p.department === 'Emergency & Trauma' || p.status === 'Critical' || p.admissionStatus === 'Inpatient');
+        const tbody = document.getElementById('emergencyTableBody');
+        if (!tbody) return;
+
+        // Custom emergency entries
+        const erCases = [
+          { name: 'Vikram Malhotra', time: '10 Mins Ago', condition: 'Polytrauma, Rib Fractures post RTA', priority: 'Critical', doctor: 'Dr. Farhan Akhtar', bed: 'EMG-01', oxygen: '15 L/min NRB Mask', status: 'Admitted' },
+          { name: 'Suresh Deshmukh', time: '45 Mins Ago', condition: 'Acute NSTEMI with severe angina', priority: 'High', doctor: 'Dr. Rajesh Goel', bed: 'ICU-01', oxygen: '4 L/min Cannula', status: 'Admitted' },
+          { name: 'Amit Verma', time: '2 Hours Ago', condition: 'Acute COPD Exacerbation & Hypoxemia', priority: 'High', doctor: 'Dr. Harsh Vardhan', bed: 'ICU-02', oxygen: '8 L/min NRB Mask', status: 'Admitted' },
+          { name: 'Sanjay Agarwal', time: '3 Hours Ago', condition: 'Acute Gastroenteritis & Dehydration', priority: 'Medium', doctor: 'Dr. Farhan Akhtar', bed: 'EMG-03', oxygen: 'Room Air', status: 'Under Treatment' }
+        ];
+
+        tbody.innerHTML = erCases.map(c => `
+          <tr>
+            <td>
+              <div style="font-weight: 800; color: var(--text-main);">${c.name}</div>
+            </td>
+            <td><b>${c.time}</b></td>
+            <td><div style="max-width: 220px; font-size: 0.825rem; font-weight: 600;">${c.condition}</div></td>
+            <td>
+              <span class="triage-pill triage-${c.priority.toLowerCase()}">
+                <span class="pulse-dot" style="width: 6px; height: 6px;"></span> ${c.priority} Level
+              </span>
+            </td>
+            <td><div style="font-weight: 600;">${c.doctor}</div></td>
+            <td><span style="font-weight: 800; color: var(--primary);">${c.bed}</span></td>
+            <td><span class="badge badge-info"><i class="fa-solid fa-lungs"></i> ${c.oxygen}</span></td>
+            <td>
+              <div class="table-actions">
+                <a href="oxygen.html" class="btn btn-outline-primary btn-sm" title="Assign Oxygen">
+                  <i class="fa-solid fa-lungs"></i>
+                </a>
+                <a href="prescriptions.html" class="btn btn-secondary btn-sm" title="Prescribe Emergency Drugs">
+                  <i class="fa-solid fa-prescription"></i>
+                </a>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+      },
+
+      openRapidAdmitModal() {
+        Utils.openModal('rapidAdmitModal');
+      },
+
+      saveRapidAdmit(e) {
+        e.preventDefault();
+        const name = document.getElementById('rapidPatientName').value.trim();
+        const priority = document.getElementById('rapidPriority').value;
+        const bed = document.getElementById('rapidBed').value;
+        const diagnosis = document.getElementById('rapidDiagnosis').value.trim();
+
+        // Create Patient & Admit
+        const newPatientId = 'MC-P-' + Math.floor(1025 + Math.random() * 800);
+        StorageManager.create('patients', {
+          id: newPatientId,
+          name,
+          age: 35,
+          gender: 'Male',
+          phone: '+91 99999 00000',
+          bloodGroup: 'O+',
+          doctor: 'Dr. Farhan Akhtar',
+          department: 'Emergency & Trauma',
+          status: 'Critical',
+          admissionStatus: 'Inpatient',
+          room: bed,
+          bed,
+          currentDiagnosis: diagnosis,
+          registrationDate: new Date().toISOString().split('T')[0]
+        });
+
+        // Update Bed status
+        const beds = StorageManager.getAll('beds');
+        const bIdx = beds.findIndex(b => b.room === bed || b.id === bed);
+        if (bIdx !== -1) {
+          beds[bIdx].status = 'Occupied';
+          beds[bIdx].patientId = newPatientId;
+          beds[bIdx].patientName = name;
+          StorageManager.saveAll('beds', beds);
+        }
+
+        StorageManager.logActivity('Emergency', 'Rapid Admission', `Rapidly admitted ${name} to ${bed} (${priority})`);
+        StorageManager.addNotification('Rapid ER Admission', `${name} admitted to ${bed}`, 'danger', 'emergency.html');
+
+        Utils.showSuccess(`Rapid emergency admission executed for ${name} in ${bed}`);
+        Utils.closeModal('rapidAdmitModal');
+        this.renderTable();
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => Emergency.init());
+  </script>
+</body>
+</html>

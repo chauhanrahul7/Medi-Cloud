@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medi Cloud — Laboratory Management</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Shared Sidebar -->
+    <aside class="app-sidebar" id="appSidebar"></aside>
+
+    <!-- Main Content Area -->
+    <div class="app-main">
+      <!-- Shared Topbar -->
+      <header class="app-topbar" id="appTopbar"></header>
+
+      <!-- Page Content -->
+      <main class="page-content">
+        <!-- Page Header -->
+        <div class="page-header">
+          <div class="page-title-group">
+            <h1><i class="fa-solid fa-vials" style="color: var(--primary);"></i> Laboratory Workflow & Diagnostics</h1>
+            <p>Order test samples, monitor processing pipeline, record findings, and verify diagnostic reports.</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-primary" onclick="Laboratory.openOrderModal()">
+              <i class="fa-solid fa-vial-circle-check"></i> Order Lab Test
+            </button>
+          </div>
+        </div>
+
+        <!-- Workflow Pipeline Status Banner -->
+        <div class="card" style="padding: 1.25rem; background: #ffffff;">
+          <div style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.85rem; text-transform: uppercase;">
+            <i class="fa-solid fa-diagram-project" style="color: var(--primary);"></i> Clinical Diagnostic Pipeline
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; font-size: 0.85rem;">
+            <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--primary-700); font-weight: 600;">
+              <span class="table-avatar" style="width: 28px; height: 28px;">1</span> Test Ordered
+            </div>
+            <i class="fa-solid fa-arrow-right" style="color: var(--text-light);"></i>
+            <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--teal-600); font-weight: 600;">
+              <span class="table-avatar" style="width: 28px; height: 28px; background: var(--teal-light); color: var(--teal-600);">2</span> Sample Collected
+            </div>
+            <i class="fa-solid fa-arrow-right" style="color: var(--text-light);"></i>
+            <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--warning-dark); font-weight: 600;">
+              <span class="table-avatar" style="width: 28px; height: 28px; background: var(--warning-light); color: var(--warning-dark);">3</span> Processing
+            </div>
+            <i class="fa-solid fa-arrow-right" style="color: var(--text-light);"></i>
+            <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--purple); font-weight: 600;">
+              <span class="table-avatar" style="width: 28px; height: 28px; background: var(--purple-light); color: var(--purple);">4</span> Result Entry
+            </div>
+            <i class="fa-solid fa-arrow-right" style="color: var(--text-light);"></i>
+            <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--success-dark); font-weight: 600;">
+              <span class="table-avatar" style="width: 28px; height: 28px; background: var(--success-light); color: var(--success-dark);">5</span> Verified & E-Signed
+            </div>
+          </div>
+        </div>
+
+        <!-- Table Container -->
+        <div class="table-container">
+          <div class="table-toolbar">
+            <div class="table-search-input">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="labSearchInput" placeholder="Search by patient, test or ID...">
+            </div>
+
+            <div class="table-filter-group">
+              <select class="table-select" id="labStatusFilter">
+                <option value="ALL">All Test Statuses</option>
+                <option value="Processing">Processing</option>
+                <option value="Completed">Completed</option>
+                <option value="Verified">Verified & Signed</option>
+              </select>
+
+              <span class="badge badge-neutral" id="labCountBadge" style="padding: 0.5rem 0.85rem;">Loading...</span>
+            </div>
+          </div>
+
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Test ID</th>
+                <th>Patient Details</th>
+                <th>Diagnostic Test Name</th>
+                <th>Doctor</th>
+                <th>Sample Date</th>
+                <th>Status</th>
+                <th>Current Finding</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="labTableBody"></tbody>
+          </table>
+        </div>
+      </main>
+
+      <!-- App Footer -->
+      <footer class="app-footer">
+        <div>&copy; 2026 <b>Medi Cloud Hospital</b> — "Smarter Healthcare. Connected Care."</div>
+        <div>Prototype Version 1.0.0</div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Order Lab Test Modal -->
+  <div class="modal-overlay" id="orderTestModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title"><i class="fa-solid fa-vial"></i> Order Diagnostic Laboratory Test</div>
+        <button class="btn-close-modal" onclick="Utils.closeModal('orderTestModal')">&times;</button>
+      </div>
+      <form id="orderTestForm" onsubmit="Laboratory.saveOrder(event)">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group full-width">
+              <label class="form-label">Select Patient <span class="req">*</span></label>
+              <select id="orderPatientSelect" class="form-control" required></select>
+            </div>
+
+            <div class="form-group full-width">
+              <label class="form-label">Ordering Doctor <span class="req">*</span></label>
+              <select id="orderDoctorSelect" class="form-control" required></select>
+            </div>
+
+            <div class="form-group full-width">
+              <label class="form-label">Test Name <span class="req">*</span></label>
+              <input type="text" id="orderTestName" class="form-control" placeholder="e.g. Complete Blood Count (CBC), Urine Routine, Liver Panel" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Department / Discipline</label>
+              <select id="orderDeptSelect" class="form-control">
+                <option value="Pathology">Pathology</option>
+                <option value="Biochemistry">Biochemistry</option>
+                <option value="Microbiology">Microbiology</option>
+                <option value="Radiology & Imaging">Radiology & Imaging</option>
+                <option value="Critical Care Lab">Critical Care Lab</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Sample Specimen Type</label>
+              <select class="form-control">
+                <option value="Blood">Venous Blood (EDTA / Plain)</option>
+                <option value="Urine">Midstream Urine</option>
+                <option value="Imaging">Imaging / X-Ray / Scan</option>
+                <option value="Swab">Nasopharyngeal Swab</option>
+                <option value="Sputum">Sputum Specimen</option>
+              </select>
+            </div>
+
+            <div class="form-group full-width">
+              <label class="form-label">Clinical Indication / Instructions</label>
+              <textarea id="orderNotes" class="form-control" placeholder="Symptoms or diagnostic reason..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="Utils.closeModal('orderTestModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i> Place Test Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Enter & Verify Result Modal -->
+  <div class="modal-overlay" id="resultEntryModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title"><i class="fa-solid fa-file-signature"></i> Enter & Verify Diagnostic Result</div>
+        <button class="btn-close-modal" onclick="Utils.closeModal('resultEntryModal')">&times;</button>
+      </div>
+      <form onsubmit="Laboratory.saveResult(event)">
+        <div class="modal-body">
+          <div style="background: var(--primary-50); border: 1px solid var(--primary-200); padding: 0.75rem 1rem; border-radius: var(--radius-sm); margin-bottom: 1.25rem; font-size: 0.85rem;">
+            Test: <b id="resultTestMeta">CBC</b>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group full-width">
+              <label class="form-label">Quantitative Finding / Result Text <span class="req">*</span></label>
+              <textarea id="resultFindingsInput" class="form-control" style="min-height: 90px;" placeholder="e.g. Hemoglobin: 14.2 g/dL, WBC: 6,800 /mcL, Platelets: 2.5 Lakhs/mcL" required></textarea>
+            </div>
+
+            <div class="form-group full-width">
+              <label class="form-label">Reference Range Criteria</label>
+              <input type="text" id="resultRefRangeInput" class="form-control" placeholder="e.g. Normal Hb: 13.0-17.0 g/dL">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Verification Status</label>
+              <select id="resultStatusInput" class="form-control">
+                <option value="Verified">Verified & E-Signed</option>
+                <option value="Completed">Completed (Pending Sign-off)</option>
+                <option value="Processing">Still in Processing</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Verified By Signatory</label>
+              <input type="text" id="resultVerifiedByInput" class="form-control" required>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="Utils.closeModal('resultEntryModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Save & Publish Result</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="js/demo-data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/laboratory.js"></script>
+</body>
+</html>

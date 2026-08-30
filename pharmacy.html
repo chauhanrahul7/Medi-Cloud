@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medi Cloud — Pharmacy & Medicine Inventory</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Shared Sidebar -->
+    <aside class="app-sidebar" id="appSidebar"></aside>
+
+    <!-- Main Content Area -->
+    <div class="app-main">
+      <!-- Shared Topbar -->
+      <header class="app-topbar" id="appTopbar"></header>
+
+      <!-- Page Content -->
+      <main class="page-content">
+        <!-- Page Header -->
+        <div class="page-header">
+          <div class="page-title-group">
+            <h1><i class="fa-solid fa-pills" style="color: var(--primary);"></i> Pharmacy & Medicine Inventory Management</h1>
+            <p>Pharmaceutical catalog, stock replenishment, real-time inventory decrement, and transaction ledgers.</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-primary" onclick="Pharmacy.openAddModal()">
+              <i class="fa-solid fa-plus"></i> Add New Medicine
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Stats Cards Grid -->
+        <div class="stats-grid" id="pharmacyStatsGrid"></div>
+
+        <!-- Low Stock Warning Banner -->
+        <div class="critical-alert-banner" style="background: var(--warning-light); border-color: var(--warning); color: var(--warning-dark);">
+          <i class="fa-solid fa-triangle-exclamation" style="font-size: 1.1rem;"></i>
+          <div>
+            <b>AUTOMATED PHARMACY ALERT:</b> Paracetamol 500mg (18 units left) and Azithromycin 500mg (Expiring soon) require purchase requisition.
+          </div>
+        </div>
+
+        <!-- Tabs Nav -->
+        <div class="tab-nav">
+          <button class="tab-btn active" id="tabBtnInventory" onclick="Pharmacy.switchTab('inventory')">
+            <i class="fa-solid fa-boxes-stacked"></i> Medicine Inventory Catalog
+          </button>
+          <button class="tab-btn" id="tabBtnTx" onclick="Pharmacy.switchTab('transactions')">
+            <i class="fa-solid fa-clock-rotate-left"></i> Stock Movement & Transactions
+          </button>
+        </div>
+
+        <!-- Tab 1: Medicine Inventory Table -->
+        <div id="tabPaneInventory">
+          <div class="table-container">
+            <div class="table-toolbar">
+              <div class="table-search-input">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="medSearchInput" placeholder="Search medicine name, generic, batch or ID...">
+              </div>
+
+              <div class="table-filter-group">
+                <select class="table-select" id="medCategoryFilter">
+                  <option value="ALL">All Categories</option>
+                  <option value="Analgesic">Analgesics & Pain</option>
+                  <option value="Antibiotic">Antibiotics</option>
+                  <option value="Antihypertensive">Cardiovascular</option>
+                  <option value="Antidiabetic">Diabetes Care</option>
+                  <option value="Respiratory">Respiratory</option>
+                  <option value="Fluid">IV Fluids & Electrolytes</option>
+                </select>
+
+                <select class="table-select" id="medStatusFilter">
+                  <option value="ALL">All Stock Statuses</option>
+                  <option value="In Stock">In Stock (Adequate)</option>
+                  <option value="Low Stock">Low Stock (Reorder)</option>
+                  <option value="Expiring Soon">Expiring Soon</option>
+                  <option value="Out of Stock">Out of Stock</option>
+                </select>
+              </div>
+            </div>
+
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Med ID</th>
+                  <th>Brand Name & Formulation</th>
+                  <th>Therapeutic Category</th>
+                  <th>Batch No.</th>
+                  <th>Available Qty</th>
+                  <th>Pricing (MRP / Cost)</th>
+                  <th>Expiry Date</th>
+                  <th>Rack Location</th>
+                  <th>Stock Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="medicinesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tab 2: Transactions Table -->
+        <div id="tabPaneTx" style="display: none;">
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Tx ID</th>
+                  <th>Medicine Name</th>
+                  <th>Transaction Type</th>
+                  <th>Quantity</th>
+                  <th>Patient Recipient</th>
+                  <th>Authorized Staff</th>
+                  <th>Reference / Reason</th>
+                  <th>Timestamp</th>
+                </tr>
+              </thead>
+              <tbody id="transactionsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+
+      <!-- App Footer -->
+      <footer class="app-footer">
+        <div>&copy; 2026 <b>Medi Cloud Hospital</b> — "Smarter Healthcare. Connected Care."</div>
+        <div>Prototype Version 1.0.0</div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Add / Edit Medicine Modal -->
+  <div class="modal-overlay" id="medicineModal">
+    <div class="modal-content modal-lg">
+      <div class="modal-header">
+        <div class="modal-title" id="medicineModalTitle"><i class="fa-solid fa-pills"></i> Add Medicine</div>
+        <button class="btn-close-modal" onclick="Utils.closeModal('medicineModal')">&times;</button>
+      </div>
+      <form id="medicineForm" onsubmit="Pharmacy.saveMedicine(event)">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Brand Name & Strength <span class="req">*</span></label>
+              <input type="text" id="medNameInput" class="form-control" placeholder="e.g. Paracetamol 500mg" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Generic / Active Molecule <span class="req">*</span></label>
+              <input type="text" id="medGenericInput" class="form-control" placeholder="e.g. Acetaminophen" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Category <span class="req">*</span></label>
+              <select id="medCatInput" class="form-control" required>
+                <option value="Analgesic & Antipyretic">Analgesic & Antipyretic</option>
+                <option value="Antibiotic">Antibiotic</option>
+                <option value="Antihypertensive (CCB)">Antihypertensive</option>
+                <option value="Antidiabetic">Antidiabetic</option>
+                <option value="Proton Pump Inhibitor (Antacid)">Gastrointestinal</option>
+                <option value="Bronchodilator (Asthma)">Respiratory</option>
+                <option value="Corticosteroid (Emergency)">Critical Care & Emergency</option>
+                <option value="IV Fluid">IV Fluids</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Manufacturer <span class="req">*</span></label>
+              <input type="text" id="medMfgInput" class="form-control" placeholder="e.g. Cipla Ltd, Sun Pharma" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Batch Number <span class="req">*</span></label>
+              <input type="text" id="medBatchInput" class="form-control" placeholder="e.g. CIP-2026-P500" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Initial Quantity <span class="req">*</span></label>
+              <input type="number" id="medQtyInput" class="form-control" placeholder="100" min="0" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Unit of Measure <span class="req">*</span></label>
+              <select id="medUnitInput" class="form-control" required>
+                <option value="Tablets">Tablets</option>
+                <option value="Capsules">Capsules</option>
+                <option value="Vials">Vials</option>
+                <option value="Ampoules">Ampoules</option>
+                <option value="Bottles">Bottles</option>
+                <option value="Inhalers">Inhalers</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Low Stock Threshold Limit <span class="req">*</span></label>
+              <input type="number" id="medMinThresholdInput" class="form-control" value="20" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Purchase Cost (₹) <span class="req">*</span></label>
+              <input type="number" step="0.01" id="medPurchasePriceInput" class="form-control" placeholder="1.50" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Selling MRP (₹) <span class="req">*</span></label>
+              <input type="number" step="0.01" id="medSellingPriceInput" class="form-control" placeholder="3.00" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Expiry Date <span class="req">*</span></label>
+              <input type="date" id="medExpiryInput" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Storage Location / Rack</label>
+              <input type="text" id="medLocationInput" class="form-control" placeholder="e.g. Rack A-01, Shelf 2">
+            </div>
+
+            <div class="form-group full-width">
+              <label class="form-label">Distributor / Supplier</label>
+              <input type="text" id="medSupplierInput" class="form-control" placeholder="e.g. Apollo Med Distributors">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="Utils.closeModal('medicineModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Medicine Record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Adjust Stock Modal -->
+  <div class="modal-overlay" id="stockAdjustModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title"><i class="fa-solid fa-cubes-stacked"></i> Adjust Stock Level</div>
+        <button class="btn-close-modal" onclick="Utils.closeModal('stockAdjustModal')">&times;</button>
+      </div>
+      <form onsubmit="Pharmacy.saveStockAdjustment(event)">
+        <div class="modal-body">
+          <div style="background: var(--primary-50); border: 1px solid var(--primary-200); padding: 0.75rem 1rem; border-radius: var(--radius-sm); margin-bottom: 1.25rem; font-size: 0.85rem;">
+            Medicine: <b id="adjustMedName">Paracetamol 500mg</b>
+          </div>
+
+          <div class="form-grid single-col">
+            <div class="form-group">
+              <label class="form-label">Adjustment Type <span class="req">*</span></label>
+              <select id="adjustTypeSelect" class="form-control">
+                <option value="add">Add Inflow Stock (+)</option>
+                <option value="deduct">Deduct Stock / Dispense (-)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Quantity <span class="req">*</span></label>
+              <input type="number" id="adjustQtyInput" class="form-control" placeholder="e.g. 50" min="1" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Reason for Stock Movement <span class="req">*</span></label>
+              <input type="text" id="adjustReasonInput" class="form-control" placeholder="e.g. New supplier shipment PO-991, Ward issue, Damaged" required>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="Utils.closeModal('stockAdjustModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Apply Stock Adjustment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="js/demo-data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/pharmacy.js"></script>
+</body>
+</html>

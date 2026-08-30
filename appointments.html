@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medi Cloud — Appointment Scheduling</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Shared Sidebar -->
+    <aside class="app-sidebar" id="appSidebar"></aside>
+
+    <!-- Main Content Area -->
+    <div class="app-main">
+      <!-- Shared Topbar -->
+      <header class="app-topbar" id="appTopbar"></header>
+
+      <!-- Page Content -->
+      <main class="page-content">
+        <!-- Page Header -->
+        <div class="page-header">
+          <div class="page-title-group">
+            <h1><i class="fa-solid fa-calendar-check" style="color: var(--primary);"></i> Appointment Scheduling & OPD Registry</h1>
+            <p>Book consultations, manage doctor schedules, and track patient waiting statuses.</p>
+          </div>
+          <div class="page-actions">
+            <!-- View Mode Switcher -->
+            <div style="display: flex; background: #ffffff; border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 2px;">
+              <button class="btn btn-sm active" id="btnListView" onclick="Appointments.switchView('list')">
+                <i class="fa-solid fa-list"></i> List View
+              </button>
+              <button class="btn btn-sm" id="btnCalendarView" onclick="Appointments.switchView('calendar')">
+                <i class="fa-solid fa-calendar-days"></i> Calendar View
+              </button>
+            </div>
+
+            <button class="btn btn-primary" onclick="Appointments.openBookModal()">
+              <i class="fa-solid fa-calendar-plus"></i> Book Appointment
+            </button>
+          </div>
+        </div>
+
+        <!-- Table View Container -->
+        <div id="aptListViewContainer">
+          <div class="table-container">
+            <div class="table-toolbar">
+              <div class="table-search-input">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="aptSearchInput" placeholder="Search patient, doctor, or ID...">
+              </div>
+
+              <div class="table-filter-group">
+                <select class="table-select" id="aptStatusFilter">
+                  <option value="ALL">All Statuses</option>
+                  <option value="Scheduled">Scheduled</option>
+                  <option value="Confirmed">Confirmed</option>
+                  <option value="Waiting">Waiting in OPD</option>
+                  <option value="Completed">Completed</option>
+                  <option value="Cancelled">Cancelled</option>
+                </select>
+
+                <select class="table-select" id="aptTypeFilter">
+                  <option value="ALL">All Types</option>
+                  <option value="Consultation">Consultation</option>
+                  <option value="Follow-up">Follow-up</option>
+                  <option value="Emergency">Emergency</option>
+                  <option value="Online">Online / Telehealth</option>
+                </select>
+
+                <span class="badge badge-neutral" id="aptCountBadge" style="padding: 0.5rem 0.85rem;">Loading...</span>
+              </div>
+            </div>
+
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Apt ID</th>
+                  <th>Patient Name</th>
+                  <th>Doctor & Department</th>
+                  <th>Date & Time</th>
+                  <th>Type</th>
+                  <th>Reason / Complaint</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="aptTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Calendar Schedule View Container -->
+        <div id="calendarScheduleView" style="display: none;"></div>
+      </main>
+
+      <!-- App Footer -->
+      <footer class="app-footer">
+        <div>&copy; 2026 <b>Medi Cloud Hospital</b> — "Smarter Healthcare. Connected Care."</div>
+        <div>Prototype Version 1.0.0</div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Book Appointment Modal -->
+  <div class="modal-overlay" id="bookAptModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title"><i class="fa-solid fa-calendar-plus"></i> Book Consultation Appointment</div>
+        <button class="btn-close-modal" onclick="Utils.closeModal('bookAptModal')">&times;</button>
+      </div>
+      <form id="bookAptForm" onsubmit="Appointments.saveAppointment(event)">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group full-width">
+              <label class="form-label" for="bookPatientSelect">Select Patient <span class="req">*</span></label>
+              <select id="bookPatientSelect" class="form-control" required></select>
+            </div>
+
+            <div class="form-group full-width">
+              <label class="form-label" for="bookDoctorSelect">Consulting Specialist <span class="req">*</span></label>
+              <select id="bookDoctorSelect" class="form-control" required></select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="bookDeptInput">Department</label>
+              <input type="text" id="bookDeptInput" class="form-control" readonly>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="bookTypeInput">Appointment Type</label>
+              <select id="bookTypeInput" class="form-control">
+                <option value="Consultation">OPD Consultation</option>
+                <option value="Follow-up">Follow-up Visit</option>
+                <option value="Emergency">Emergency Evaluation</option>
+                <option value="Online">Telehealth / Online</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="bookDateInput">Appointment Date <span class="req">*</span></label>
+              <input type="date" id="bookDateInput" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="bookTimeInput">Preferred Time Slot <span class="req">*</span></label>
+              <select id="bookTimeInput" class="form-control" required>
+                <option value="09:30 AM">09:30 AM</option>
+                <option value="10:15 AM">10:15 AM</option>
+                <option value="11:00 AM">11:00 AM</option>
+                <option value="11:45 AM">11:45 AM</option>
+                <option value="12:30 PM">12:30 PM</option>
+                <option value="02:30 PM">02:30 PM</option>
+                <option value="03:15 PM">03:15 PM</option>
+                <option value="04:00 PM">04:00 PM</option>
+              </select>
+            </div>
+
+            <div class="form-group full-width">
+              <label class="form-label" for="bookReasonInput">Reason for Visit / Symptoms</label>
+              <textarea id="bookReasonInput" class="form-control" placeholder="Describe symptoms or reason for visit..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="Utils.closeModal('bookAptModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Confirm Appointment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="js/demo-data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/appointments.js"></script>
+</body>
+</html>

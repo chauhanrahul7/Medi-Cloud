@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medi Cloud — Inpatient Admission Management</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Shared Sidebar -->
+    <aside class="app-sidebar" id="appSidebar"></aside>
+
+    <!-- Main Content Area -->
+    <div class="app-main">
+      <!-- Shared Topbar -->
+      <header class="app-topbar" id="appTopbar"></header>
+
+      <!-- Page Content -->
+      <main class="page-content">
+        <!-- Page Header -->
+        <div class="page-header">
+          <div class="page-title-group">
+            <h1><i class="fa-solid fa-door-open" style="color: var(--primary);"></i> Inpatient Admission & Census Management</h1>
+            <p>Formal patient admission protocols, ward and bed allocation, attending consultant assignment, and inpatient tracking.</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-primary" onclick="Admissions.openAdmitModal()">
+              <i class="fa-solid fa-user-plus"></i> Admit Inpatient
+            </button>
+          </div>
+        </div>
+
+        <!-- Table Container -->
+        <div class="table-container">
+          <div class="table-toolbar">
+            <div class="table-search-input">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="admSearchInput" placeholder="Search admitted patient, doctor or ID...">
+            </div>
+
+            <div class="table-filter-group">
+              <select class="table-select" id="admWardFilter">
+                <option value="ALL">All Hospital Wards</option>
+                <option value="ICU">ICU Ward</option>
+                <option value="General Ward">General Ward</option>
+                <option value="Private Room">Private Room</option>
+                <option value="Emergency">Emergency Trauma Ward</option>
+                <option value="Pediatric">Pediatric Ward</option>
+              </select>
+
+              <select class="table-select" id="admStatusFilter">
+                <option value="ALL">All Admission Statuses</option>
+                <option value="Admitted">Admitted (Active)</option>
+                <option value="Under Treatment">Under Active Treatment</option>
+                <option value="Discharged">Discharged</option>
+              </select>
+
+              <span class="badge badge-neutral" id="admCountBadge" style="padding: 0.5rem 0.85rem;">Loading...</span>
+            </div>
+          </div>
+
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Admission ID</th>
+                <th>Patient Details</th>
+                <th>Attending Specialist</th>
+                <th>Ward & Bed Allocation</th>
+                <th>Admission Date</th>
+                <th>Clinical Reason</th>
+                <th>Attendant Contact</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admTableBody"></tbody>
+          </table>
+        </div>
+      </main>
+
+      <!-- App Footer -->
+      <footer class="app-footer">
+        <div>&copy; 2026 <b>Medi Cloud Hospital</b> — "Smarter Healthcare. Connected Care."</div>
+        <div>Prototype Version 1.0.0</div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Admit Patient Modal -->
+  <div class="modal-overlay" id="admitModal">
+    <div class="modal-content modal-lg">
+      <div class="modal-header">
+        <div class="modal-title"><i class="fa-solid fa-door-open"></i> Admit Inpatient to Ward</div>
+        <button class="btn-close-modal" onclick="Utils.closeModal('admitModal')">&times;</button>
+      </div>
+      <form id="admitForm" onsubmit="Admissions.saveAdmission(event)">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group full-width">
+              <label class="form-label">Select Patient to Admit <span class="req">*</span></label>
+              <select id="admPatientSelect" class="form-control" required></select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Attending Specialist Physician <span class="req">*</span></label>
+              <select id="admDoctorSelect" class="form-control" required></select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Department</label>
+              <input type="text" id="admDeptInput" class="form-control" readonly>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Target Ward / Unit <span class="req">*</span></label>
+              <select id="admWardSelect" class="form-control" onchange="Admissions.updateAvailableBedsDropdown()" required>
+                <option value="ICU">ICU Ward</option>
+                <option value="General Ward">General Ward</option>
+                <option value="Private Room">Private Room</option>
+                <option value="Emergency">Emergency Trauma Ward</option>
+                <option value="Pediatric">Pediatric Ward</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Select Available Bed <span class="req">*</span></label>
+              <select id="admBedSelect" class="form-control" required></select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Admission Date</label>
+              <input type="date" id="admDateInput" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Primary Attendant Name & Phone</label>
+              <input type="text" id="admAttendantInput" class="form-control" placeholder="e.g. Sunil Kumar (Brother) - +91 98765 00000">
+            </div>
+
+            <div class="form-group full-width">
+              <label class="form-label">Clinical Reason for Inpatient Admission <span class="req">*</span></label>
+              <textarea id="admReasonInput" class="form-control" placeholder="e.g. Acute myocardial infarction, post-op care, respiratory distress..." required></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="Utils.closeModal('admitModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Complete Inpatient Admission</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="js/demo-data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/admissions.js"></script>
+</body>
+</html>

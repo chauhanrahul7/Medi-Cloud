@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medi Cloud — Hospital Staff & Employee Directory</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Shared Sidebar -->
+    <aside class="app-sidebar" id="appSidebar"></aside>
+
+    <!-- Main Content Area -->
+    <div class="app-main">
+      <!-- Shared Topbar -->
+      <header class="app-topbar" id="appTopbar"></header>
+
+      <!-- Page Content -->
+      <main class="page-content">
+        <!-- Page Header -->
+        <div class="page-header">
+          <div class="page-title-group">
+            <h1><i class="fa-solid fa-user-nurse" style="color: var(--primary);"></i> Hospital Staff & Employee Directory</h1>
+            <p>Clinical nursing staff, pharmacists, laboratory technicians, administrative personnel, and shift rotations.</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-primary" onclick="Staff.openAddModal()">
+              <i class="fa-solid fa-user-plus"></i> Add Employee
+            </button>
+          </div>
+        </div>
+
+        <!-- Table Container -->
+        <div class="table-container">
+          <div class="table-toolbar">
+            <div class="table-search-input">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="staffSearchInput" placeholder="Search staff by name, role or ID...">
+            </div>
+
+            <div class="table-filter-group">
+              <select class="table-select" id="staffRoleFilter">
+                <option value="ALL">All Roles</option>
+                <option value="Nurse">Nursing Staff</option>
+                <option value="Pharmacist">Pharmacists</option>
+                <option value="Lab Technician">Lab Technicians</option>
+                <option value="Accountant">Finance / Billing</option>
+                <option value="Officer">Front Desk</option>
+                <option value="In-Charge">Biomedical & Operations</option>
+              </select>
+
+              <span class="badge badge-neutral" id="staffCountBadge" style="padding: 0.5rem 0.85rem;">Loading...</span>
+            </div>
+          </div>
+
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Emp ID</th>
+                <th>Employee Name</th>
+                <th>Designation / Role</th>
+                <th>Department</th>
+                <th>Phone Number</th>
+                <th>Shift Timing</th>
+                <th>Joining Date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="staffTableBody"></tbody>
+          </table>
+        </div>
+      </main>
+
+      <!-- App Footer -->
+      <footer class="app-footer">
+        <div>&copy; 2026 <b>Medi Cloud Hospital</b> — "Smarter Healthcare. Connected Care."</div>
+        <div>Prototype Version 1.0.0</div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Add Staff Modal -->
+  <div class="modal-overlay" id="staffModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title"><i class="fa-solid fa-user-plus"></i> Register Hospital Employee</div>
+        <button class="btn-close-modal" onclick="Utils.closeModal('staffModal')">&times;</button>
+      </div>
+      <form id="staffForm" onsubmit="Staff.saveStaff(event)">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group full-width">
+              <label class="form-label">Full Name <span class="req">*</span></label>
+              <input type="text" id="staffNameInput" class="form-control" placeholder="e.g. Ramesh Chand" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Role / Designation <span class="req">*</span></label>
+              <select id="staffRoleInput" class="form-control" required>
+                <option value="Staff Nurse">Staff Nurse</option>
+                <option value="Head Nurse">Head Nurse</option>
+                <option value="Pharmacist">Pharmacist</option>
+                <option value="Lab Technician">Lab Technician</option>
+                <option value="Front Desk Officer">Front Desk Officer</option>
+                <option value="Billing Accountant">Billing Accountant</option>
+                <option value="Biomedical Engineer">Biomedical Engineer</option>
+                <option value="Ward Supervisor">Ward Supervisor</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Department <span class="req">*</span></label>
+              <select id="staffDeptInput" class="form-control" required>
+                <option value="ICU & Critical Care">ICU & Critical Care</option>
+                <option value="Emergency & Trauma">Emergency & Trauma</option>
+                <option value="Pharmacy">Pharmacy</option>
+                <option value="Laboratory & Pathology">Laboratory & Pathology</option>
+                <option value="Front Desk & Admissions">Front Desk & Admissions</option>
+                <option value="Finance & Accounts">Finance & Accounts</option>
+                <option value="Biomedical Engineering">Biomedical Engineering</option>
+                <option value="Housekeeping & Facilities">Housekeeping & Facilities</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Contact Phone <span class="req">*</span></label>
+              <input type="tel" id="staffPhoneInput" class="form-control" placeholder="+91 97111 22334" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Hospital Email <span class="req">*</span></label>
+              <input type="email" id="staffEmailInput" class="form-control" placeholder="staff@medicloud.com" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Assigned Shift <span class="req">*</span></label>
+              <select id="staffShiftInput" class="form-control" required>
+                <option value="Morning (07:00 AM - 03:00 PM)">Morning (07:00 AM - 03:00 PM)</option>
+                <option value="General (09:00 AM - 05:00 PM)">General (09:00 AM - 05:00 PM)</option>
+                <option value="Evening (03:00 PM - 11:00 PM)">Evening (03:00 PM - 11:00 PM)</option>
+                <option value="Night (08:00 PM - 08:00 AM)">Night (08:00 PM - 08:00 AM)</option>
+                <option value="Rotational">Rotational Shift</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Joining Date <span class="req">*</span></label>
+              <input type="date" id="staffJoinDateInput" class="form-control" required>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="Utils.closeModal('staffModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Staff Member</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="js/demo-data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/staff.js"></script>
+</body>
+</html>

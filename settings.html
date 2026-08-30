@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medi Cloud — Hospital & System Settings</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Shared Sidebar -->
+    <aside class="app-sidebar" id="appSidebar"></aside>
+
+    <!-- Main Content Area -->
+    <div class="app-main">
+      <!-- Shared Topbar -->
+      <header class="app-topbar" id="appTopbar"></header>
+
+      <!-- Page Content -->
+      <main class="page-content">
+        <!-- Page Header -->
+        <div class="page-header">
+          <div class="page-title-group">
+            <h1><i class="fa-solid fa-gear" style="color: var(--primary);"></i> Hospital System & Threshold Configuration</h1>
+            <p>Configure hospital metadata, emergency parameters, automated threshold alert triggers, and prototype state.</p>
+          </div>
+        </div>
+
+        <form id="settingsForm" onsubmit="saveSettings(event)">
+          <div class="form-grid single-col" style="gap: 1.5rem;">
+            <!-- Hospital Details Card -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><i class="fa-solid fa-hospital" style="color: var(--primary);"></i> Hospital Institutional Details</div>
+              </div>
+              <div class="card-body">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label">Hospital Name</label>
+                    <input type="text" id="setHospitalName" class="form-control" value="Medi Cloud Hospital" required>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label">Hospital Tagline / Motto</label>
+                    <input type="text" id="setTagline" class="form-control" value="Smarter Healthcare. Connected Care.">
+                  </div>
+
+                  <div class="form-group full-width">
+                    <label class="form-label">Official Address</label>
+                    <input type="text" id="setAddress" class="form-control" value="Medical Enclave, Delhi Road, Meerut, Uttar Pradesh, India - 250002" required>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label">Main Telephone / Switchboard</label>
+                    <input type="text" id="setPhone" class="form-control" value="+91 1800-000-0000" required>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label">24x7 Emergency Helpline Number</label>
+                    <input type="text" id="setEmergencyPhone" class="form-control" value="108 / +91 121-2600108" required>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Operational Thresholds Card -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><i class="fa-solid fa-triangle-exclamation" style="color: var(--warning-dark);"></i> Automated Alert & Low-Stock Thresholds</div>
+              </div>
+              <div class="card-body">
+                <div class="form-grid triple-col">
+                  <div class="form-group">
+                    <label class="form-label">Medicine Low-Stock Limit (Units)</label>
+                    <input type="number" id="setMedThreshold" class="form-control" value="20" required>
+                    <span class="form-helper">Triggers reorder warning when stock drops below this.</span>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label">Oxygen Critical Level (Litres)</label>
+                    <input type="number" id="setO2Threshold" class="form-control" value="5000" required>
+                    <span class="form-helper">Triggers emergency hospital oxygen low banner.</span>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label">Blood Bank Warning Level (Units)</label>
+                    <input type="number" id="setBloodThreshold" class="form-control" value="15" required>
+                    <span class="form-helper">Warns when blood group falls below reserve units.</span>
+                  </div>
+                </div>
+              </div>
+              <div class="card-footer" style="display: flex; justify-content: flex-end;">
+                <button type="submit" class="btn btn-primary">
+                  <i class="fa-solid fa-floppy-disk"></i> Save System Configuration
+                </button>
+              </div>
+            </div>
+
+            <!-- Factory Data Reset Card -->
+            <div class="card" style="border-left: 4px solid var(--danger);">
+              <div class="card-header">
+                <div class="card-title" style="color: var(--danger-dark);"><i class="fa-solid fa-rotate-left"></i> Prototype Data Store & Factory Reset</div>
+              </div>
+              <div class="card-body">
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+                  All patient records, cylinder allocations, medicine transactions, and bills persist across browser reloads in your browser's LocalStorage. If you want to reset the prototype to its default seeded hospital dataset, click below.
+                </p>
+                <button type="button" class="btn btn-danger" onclick="resetPrototypeData()">
+                  <i class="fa-solid fa-arrows-rotate"></i> Reset All Data to Default Demo State
+                </button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </main>
+
+      <!-- App Footer -->
+      <footer class="app-footer">
+        <div>&copy; 2026 <b>Medi Cloud Hospital</b> — "Smarter Healthcare. Connected Care."</div>
+        <div>Prototype Version 1.0.0</div>
+      </footer>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="js/demo-data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const settings = StorageManager.getAll('settings') || {};
+      if (settings.hospitalName) document.getElementById('setHospitalName').value = settings.hospitalName;
+      if (settings.tagline) document.getElementById('setTagline').value = settings.tagline;
+      if (settings.address) document.getElementById('setAddress').value = settings.address;
+      if (settings.phone) document.getElementById('setPhone').value = settings.phone;
+      if (settings.emergencyPhone) document.getElementById('setEmergencyPhone').value = settings.emergencyPhone;
+      if (settings.medicineLowStockThreshold) document.getElementById('setMedThreshold').value = settings.medicineLowStockThreshold;
+      if (settings.oxygenCriticalThresholdLitres) document.getElementById('setO2Threshold').value = settings.oxygenCriticalThresholdLitres;
+      if (settings.bloodLowStockThresholdUnits) document.getElementById('setBloodThreshold').value = settings.bloodLowStockThresholdUnits;
+    });
+
+    function saveSettings(e) {
+      e.preventDefault();
+      const updated = {
+        hospitalName: document.getElementById('setHospitalName').value.trim(),
+        tagline: document.getElementById('setTagline').value.trim(),
+        address: document.getElementById('setAddress').value.trim(),
+        phone: document.getElementById('setPhone').value.trim(),
+        emergencyPhone: document.getElementById('setEmergencyPhone').value.trim(),
+        medicineLowStockThreshold: parseInt(document.getElementById('setMedThreshold').value) || 20,
+        oxygenCriticalThresholdLitres: parseInt(document.getElementById('setO2Threshold').value) || 5000,
+        bloodLowStockThresholdUnits: parseInt(document.getElementById('setBloodThreshold').value) || 15
+      };
+
+      StorageManager.saveAll('settings', updated);
+      StorageManager.logActivity('Admin', 'Settings Updated', 'Updated hospital metadata & threshold preferences');
+      Utils.showSuccess('Hospital settings saved successfully!');
+    }
+
+    function resetPrototypeData() {
+      if (confirm('Are you sure you want to reset all LocalStorage data to the default hospital dataset? All manual edits will be re-initialized.')) {
+        StorageManager.resetAll();
+        Utils.showSuccess('Prototype data re-seeded to factory demo state! Reloading...');
+        setTimeout(() => window.location.reload(), 800);
+      }
+    }
+  </script>
+</body>
+</html>

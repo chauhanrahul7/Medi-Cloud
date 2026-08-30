@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medi Cloud — Hospital Billing & Invoices</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Shared Sidebar -->
+    <aside class="app-sidebar" id="appSidebar"></aside>
+
+    <!-- Main Content Area -->
+    <div class="app-main">
+      <!-- Shared Topbar -->
+      <header class="app-topbar" id="appTopbar"></header>
+
+      <!-- Page Content -->
+      <main class="page-content">
+        <!-- Page Header -->
+        <div class="page-header">
+          <div class="page-title-group">
+            <h1><i class="fa-solid fa-receipt" style="color: var(--primary);"></i> Hospital Billing, Invoices & Accounts</h1>
+            <p>Itemized hospital invoicing (OPD, Beds, ICU, Labs, Pharmacy, Procedures), tax calculations, and payment collection.</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-primary" onclick="Billing.openGenerateModal()">
+              <i class="fa-solid fa-file-invoice-dollar"></i> Generate New Bill
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Stats Cards Grid -->
+        <div class="stats-grid" id="billingStatsGrid"></div>
+
+        <!-- Table Container -->
+        <div class="table-container">
+          <div class="table-toolbar">
+            <div class="table-search-input">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="billSearchInput" placeholder="Search patient name, invoice ID...">
+            </div>
+
+            <div class="table-filter-group">
+              <select class="table-select" id="billStatusFilter">
+                <option value="ALL">All Payment Statuses</option>
+                <option value="Paid">Paid (Fully Cleared)</option>
+                <option value="Pending">Pending (Unpaid)</option>
+                <option value="Partial">Partial Payment</option>
+              </select>
+
+              <span class="badge badge-neutral" id="billCountBadge" style="padding: 0.5rem 0.85rem;">Loading...</span>
+            </div>
+          </div>
+
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Invoice #</th>
+                <th>Patient Details</th>
+                <th>Invoice Date</th>
+                <th>Total Billed Amount</th>
+                <th>Paid Amount</th>
+                <th>Payment Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="billsTableBody"></tbody>
+          </table>
+        </div>
+      </main>
+
+      <!-- App Footer -->
+      <footer class="app-footer">
+        <div>&copy; 2026 <b>Medi Cloud Hospital</b> — "Smarter Healthcare. Connected Care."</div>
+        <div>Prototype Version 1.0.0</div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Generate Bill Modal -->
+  <div class="modal-overlay" id="generateBillModal">
+    <div class="modal-content modal-lg">
+      <div class="modal-header">
+        <div class="modal-title"><i class="fa-solid fa-file-invoice-dollar"></i> Generate Hospital Inpatient / OPD Bill</div>
+        <button class="btn-close-modal" onclick="Utils.closeModal('generateBillModal')">&times;</button>
+      </div>
+      <form id="billForm" onsubmit="Billing.saveBill(event)">
+        <div class="modal-body">
+          <div class="form-grid" style="margin-bottom: 1.25rem;">
+            <div class="form-group full-width">
+              <label class="form-label">Select Patient <span class="req">*</span></label>
+              <select id="billPatientSelect" class="form-control" required></select>
+            </div>
+          </div>
+
+          <!-- Dynamic Line Items Builder -->
+          <div style="border-top: 1px solid var(--border-color); padding-top: 1rem; margin-bottom: 1rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+              <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-main);">
+                <i class="fa-solid fa-list-ol" style="color: var(--primary);"></i> Itemized Charges Breakdown
+              </div>
+              <button type="button" class="btn btn-outline-primary btn-sm" onclick="Billing.addBillItemRow()">
+                <i class="fa-solid fa-plus"></i> Add Line Item
+              </button>
+            </div>
+
+            <div id="billItemsContainer"></div>
+          </div>
+
+          <!-- Totals Calculation Box -->
+          <div style="background: var(--bg-app); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 1rem;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.85rem;">
+              <span>Gross Subtotal:</span>
+              <b id="displaySubtotal">₹0</b>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; font-size: 0.85rem;">
+              <span>Discount Amount (₹):</span>
+              <input type="number" id="billDiscountInput" class="form-control" style="width: 120px; padding: 0.25rem 0.5rem;" value="0" min="0" oninput="Billing.recalculateTotals()">
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.85rem;">
+              <span>Applicable GST / Taxes (5%):</span>
+              <b id="displayTax">₹0</b>
+            </div>
+            <div style="display: flex; justify-content: space-between; border-top: 2px solid var(--border-color); padding-top: 0.5rem; font-size: 1.15rem; font-weight: 800; color: var(--primary-900);">
+              <span>Final Total:</span>
+              <span id="displayTotal">₹0</span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="Utils.closeModal('generateBillModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Generate Invoice</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Collect Payment Modal -->
+  <div class="modal-overlay" id="paymentModal">
+    <div class="modal-content" style="max-width: 480px;">
+      <div class="modal-header">
+        <div class="modal-title"><i class="fa-solid fa-credit-card"></i> Record Invoice Payment</div>
+        <button class="btn-close-modal" onclick="Utils.closeModal('paymentModal')">&times;</button>
+      </div>
+      <form onsubmit="Billing.processPayment(event)">
+        <div class="modal-body">
+          <input type="hidden" id="payBillIdHidden">
+          <div style="background: var(--primary-50); border: 1px solid var(--primary-200); padding: 0.85rem; border-radius: var(--radius-sm); margin-bottom: 1.25rem; font-size: 0.85rem;">
+            <div>Invoice: <b id="payBillDisplay">MC-BILL-901</b></div>
+            <div style="margin-top: 0.25rem;">Total Billed: <b id="payTotalAmountDisplay">₹3,428</b> • Outstanding Due: <b id="payDueAmountDisplay" style="color: var(--danger);">₹3,428</b></div>
+          </div>
+
+          <div class="form-grid single-col">
+            <div class="form-group">
+              <label class="form-label">Payment Collection Amount (₹) <span class="req">*</span></label>
+              <input type="number" step="0.01" id="payAmountInput" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Payment Gateway / Method <span class="req">*</span></label>
+              <select id="payMethodSelect" class="form-control">
+                <option value="UPI">UPI (Google Pay / PhonePe / Paytm)</option>
+                <option value="Card (Debit/Credit)">Card (POS Terminal / VISA / MasterCard)</option>
+                <option value="Cash">Cash (Front Desk Counter)</option>
+                <option value="Bank Transfer (NEFT)">Bank Transfer (NEFT / RTGS / IMPS)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="Utils.closeModal('paymentModal')">Cancel</button>
+          <button type="submit" class="btn btn-success"><i class="fa-solid fa-circle-check"></i> Complete & Mark Paid</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Print Invoice Modal -->
+  <div class="modal-overlay" id="invoiceModal">
+    <div class="modal-content modal-lg">
+      <div class="modal-header">
+        <div class="modal-title"><i class="fa-solid fa-file-invoice"></i> Hospital Tax Invoice</div>
+        <button class="btn-close-modal" onclick="Utils.closeModal('invoiceModal')">&times;</button>
+      </div>
+      <div class="modal-body" id="invoicePrintContainer"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="Utils.printElement('printableInvoiceDoc')">
+          <i class="fa-solid fa-print"></i> Print Invoice
+        </button>
+        <button type="button" class="btn btn-primary" onclick="Utils.closeModal('invoiceModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="js/demo-data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/billing.js"></script>
+</body>
+</html>

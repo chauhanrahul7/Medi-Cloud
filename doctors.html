@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medi Cloud — Doctor & Specialist Directory</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Shared Sidebar -->
+    <aside class="app-sidebar" id="appSidebar"></aside>
+
+    <!-- Main Content Area -->
+    <div class="app-main">
+      <!-- Shared Topbar -->
+      <header class="app-topbar" id="appTopbar"></header>
+
+      <!-- Page Content -->
+      <main class="page-content">
+        <!-- Page Header -->
+        <div class="page-header">
+          <div class="page-title-group">
+            <h1><i class="fa-solid fa-user-doctor" style="color: var(--primary);"></i> Medical Specialists & Consultants</h1>
+            <p>Departmental rosters, OPD schedules, on-duty emergency specialists, and doctor profiles.</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-primary" onclick="Doctors.openAddModal()">
+              <i class="fa-solid fa-user-plus"></i> Add New Doctor
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Toolbar -->
+        <div class="card" style="padding: 1rem 1.25rem;">
+          <div class="table-toolbar" style="padding: 0; border: none;">
+            <div class="table-search-input">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="doctorSearchInput" placeholder="Search doctor by name or specialty...">
+            </div>
+
+            <div class="table-filter-group">
+              <select class="table-select" id="doctorDeptFilter">
+                <option value="ALL">All Departments</option>
+                <option value="Cardiology">Cardiology</option>
+                <option value="Neurology">Neurology</option>
+                <option value="Orthopedics">Orthopedics</option>
+                <option value="Pediatrics">Pediatrics</option>
+                <option value="Emergency & Trauma">Emergency & Trauma</option>
+                <option value="Gynecology & Obstetrics">Gynecology</option>
+                <option value="General Medicine">General Medicine</option>
+                <option value="General & Laparoscopic Surgery">General Surgery</option>
+                <option value="Radiology & Imaging">Radiology</option>
+                <option value="Laboratory & Pathology">Pathology</option>
+              </select>
+
+              <select class="table-select" id="doctorStatusFilter">
+                <option value="ALL">All Duty Statuses</option>
+                <option value="Available">Available for OPD</option>
+                <option value="Busy">Busy in OT / Rounds</option>
+                <option value="Emergency Duty">Emergency Duty</option>
+                <option value="On Leave">On Leave</option>
+              </select>
+
+              <span class="badge badge-neutral" id="doctorCountBadge" style="padding: 0.5rem 0.85rem;">Loading...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Doctors Cards Grid -->
+        <div class="stats-grid" id="doctorsCardsGrid" style="grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));"></div>
+      </main>
+
+      <!-- App Footer -->
+      <footer class="app-footer">
+        <div>&copy; 2026 <b>Medi Cloud Hospital</b> — "Smarter Healthcare. Connected Care."</div>
+        <div>Prototype Version 1.0.0</div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Add / Edit Doctor Modal -->
+  <div class="modal-overlay" id="doctorModal">
+    <div class="modal-content modal-lg">
+      <div class="modal-header">
+        <div class="modal-title" id="doctorModalTitle"><i class="fa-solid fa-user-doctor"></i> Add Hospital Specialist</div>
+        <button class="btn-close-modal" onclick="Utils.closeModal('doctorModal')">&times;</button>
+      </div>
+      <form id="doctorForm" onsubmit="Doctors.saveDoctor(event)">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="doctorNameInput">Full Doctor Name (with prefix) <span class="req">*</span></label>
+              <input type="text" id="doctorNameInput" class="form-control" placeholder="Dr. Firstname Lastname" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="doctorSpecializationInput">Specialization & Qualifications <span class="req">*</span></label>
+              <input type="text" id="doctorSpecializationInput" class="form-control" placeholder="e.g. Chief Cardiologist, MD, DM" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="doctorDeptInput">Department <span class="req">*</span></label>
+              <select id="doctorDeptInput" class="form-control" required>
+                <option value="Cardiology">Cardiology</option>
+                <option value="Neurology">Neurology</option>
+                <option value="Orthopedics">Orthopedics</option>
+                <option value="Pediatrics">Pediatrics</option>
+                <option value="Emergency & Trauma">Emergency & Trauma</option>
+                <option value="Gynecology & Obstetrics">Gynecology & Obstetrics</option>
+                <option value="General Medicine">General Medicine</option>
+                <option value="General & Laparoscopic Surgery">General & Laparoscopic Surgery</option>
+                <option value="Radiology & Imaging">Radiology & Imaging</option>
+                <option value="Laboratory & Pathology">Laboratory & Pathology</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="doctorExpInput">Years of Experience <span class="req">*</span></label>
+              <input type="text" id="doctorExpInput" class="form-control" placeholder="e.g. 15 Years" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="doctorPhoneInput">Phone Contact <span class="req">*</span></label>
+              <input type="tel" id="doctorPhoneInput" class="form-control" placeholder="+91 98111 22233" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="doctorEmailInput">Hospital Email <span class="req">*</span></label>
+              <input type="email" id="doctorEmailInput" class="form-control" placeholder="doctor@medicloud.com" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="doctorDaysInput">Available OPD Days <span class="req">*</span></label>
+              <input type="text" id="doctorDaysInput" class="form-control" placeholder="e.g. Mon, Wed, Fri" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="doctorTimeInput">OPD Timing Hours <span class="req">*</span></label>
+              <input type="text" id="doctorTimeInput" class="form-control" placeholder="e.g. 09:00 AM - 02:00 PM" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="doctorRoomInput">OPD Room / Station</label>
+              <input type="text" id="doctorRoomInput" class="form-control" placeholder="e.g. OPD 102">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="doctorStatusInput">Duty Status</label>
+              <select id="doctorStatusInput" class="form-control">
+                <option value="Available">Available</option>
+                <option value="Busy">Busy</option>
+                <option value="Emergency Duty">Emergency Duty</option>
+                <option value="On Leave">On Leave</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="Utils.closeModal('doctorModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Doctor Record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="js/demo-data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/doctors.js"></script>
+</body>
+</html>

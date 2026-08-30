@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medi Cloud — Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Shared Sidebar -->
+    <aside class="app-sidebar" id="appSidebar"></aside>
+
+    <!-- Main Content Area -->
+    <div class="app-main">
+      <!-- Shared Topbar -->
+      <header class="app-topbar" id="appTopbar"></header>
+
+      <!-- Page Content -->
+      <main class="page-content">
+        <!-- Page Header -->
+        <div class="page-header">
+          <div class="page-title-group">
+            <h1><i class="fa-solid fa-chart-pie" style="color: var(--primary);"></i> Hospital Operations Dashboard</h1>
+            <p>Live telemetry, patient census, bed allocation, oxygen tracking, and clinical workflows.</p>
+          </div>
+          <div class="page-actions">
+            <a href="patients.html" class="btn btn-primary"><i class="fa-solid fa-user-plus"></i> Register Patient</a>
+            <a href="appointments.html" class="btn btn-outline-primary"><i class="fa-solid fa-calendar-plus"></i> Book Appointment</a>
+          </div>
+        </div>
+
+        <!-- Quick Actions Ribbon -->
+        <div class="quick-actions-bar">
+          <a href="patients.html" class="quick-action-btn">
+            <i class="fa-solid fa-hospital-user"></i>
+            <span>Register Patient</span>
+          </a>
+          <a href="appointments.html" class="quick-action-btn">
+            <i class="fa-solid fa-calendar-check"></i>
+            <span>Book Appointment</span>
+          </a>
+          <a href="prescriptions.html" class="quick-action-btn">
+            <i class="fa-solid fa-prescription-bottle-medical"></i>
+            <span>Prescription</span>
+          </a>
+          <a href="admissions.html" class="quick-action-btn">
+            <i class="fa-solid fa-door-open"></i>
+            <span>Admit Patient</span>
+          </a>
+          <a href="oxygen.html" class="quick-action-btn">
+            <i class="fa-solid fa-lungs"></i>
+            <span>Oxygen Assign</span>
+          </a>
+          <a href="pharmacy.html" class="quick-action-btn">
+            <i class="fa-solid fa-pills"></i>
+            <span>Issue Medicine</span>
+          </a>
+          <a href="billing.html" class="quick-action-btn">
+            <i class="fa-solid fa-file-invoice"></i>
+            <span>Generate Bill</span>
+          </a>
+          <a href="digital-reports.html" class="quick-action-btn">
+            <i class="fa-solid fa-file-medical"></i>
+            <span>Lab Reports</span>
+          </a>
+        </div>
+
+        <!-- Major 8 Stats Cards Grid -->
+        <div class="stats-grid" id="dashboardStatsGrid"></div>
+
+        <!-- Oxygen & Emergency Row -->
+        <div class="dashboard-grid-2">
+          <!-- Left: Oxygen Telemetry Card -->
+          <div id="oxygenDashboardCard"></div>
+          <!-- Right: Emergency Monitor Card -->
+          <div id="emergencyMonitorCard"></div>
+        </div>
+
+        <!-- Bed Matrix & Pharmacy Alerts Row -->
+        <div class="dashboard-grid-2">
+          <!-- Left: Bed Availability Card -->
+          <div id="bedMonitorCard"></div>
+          <!-- Right: Pharmacy Low Stock Card -->
+          <div id="pharmacyMonitorCard"></div>
+        </div>
+
+        <!-- Charts & Activity Row -->
+        <div class="dashboard-grid-2">
+          <!-- Left: Patient Influx Trends -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fa-solid fa-chart-line" style="color: var(--primary);"></i> Patient Census & Influx Trends</div>
+              <span class="badge badge-neutral">Weekly Analysis</span>
+            </div>
+            <div class="card-body">
+              <div class="chart-card-body">
+                <canvas id="patientInfluxChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Department Workload Breakdown -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fa-solid fa-sitemap" style="color: var(--teal-500);"></i> Department Workload</div>
+              <span class="badge badge-neutral">Active Cases</span>
+            </div>
+            <div class="card-body">
+              <div class="chart-card-body">
+                <canvas id="deptWorkloadChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Today's Appointments Table -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="fa-solid fa-clock" style="color: var(--primary);"></i> Today's Scheduled Consultations</div>
+            <a href="appointments.html" class="btn btn-secondary btn-sm">View All Schedule</a>
+          </div>
+          <div class="table-container" style="border: none; box-shadow: none;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Patient Details</th>
+                  <th>Consulting Specialist</th>
+                  <th>Appointment Time</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="todayAppointmentsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+
+      <!-- App Footer -->
+      <footer class="app-footer">
+        <div>&copy; 2026 <b>Medi Cloud Hospital</b> — "Smarter Healthcare. Connected Care."</div>
+        <div>Prototype Version 1.0.0 • Role: Administrator / Multi-User</div>
+      </footer>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="js/demo-data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

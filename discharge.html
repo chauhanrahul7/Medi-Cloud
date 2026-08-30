@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medi Cloud — Inpatient Discharge & Clinical Summary</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Shared Sidebar -->
+    <aside class="app-sidebar" id="appSidebar"></aside>
+
+    <!-- Main Content Area -->
+    <div class="app-main">
+      <!-- Shared Topbar -->
+      <header class="app-topbar" id="appTopbar"></header>
+
+      <!-- Page Content -->
+      <main class="page-content">
+        <!-- Page Header -->
+        <div class="page-header">
+          <div class="page-title-group">
+            <h1><i class="fa-solid fa-file-invoice" style="color: var(--primary);"></i> Inpatient Discharge Management & Clinical Summaries</h1>
+            <p>Generate formalized discharge certificates, release inpatient hospital beds, and prescribe post-discharge regimens.</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-primary" onclick="Discharge.openGenerateModal()">
+              <i class="fa-solid fa-file-circle-plus"></i> Generate Discharge Summary
+            </button>
+          </div>
+        </div>
+
+        <!-- Table Container -->
+        <div class="table-container">
+          <div class="table-toolbar">
+            <div class="table-search-input">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" placeholder="Search discharged patient, ID or diagnosis...">
+            </div>
+
+            <div class="table-filter-group">
+              <span class="badge badge-neutral" id="dischargeCountBadge" style="padding: 0.5rem 0.85rem;">Loading...</span>
+            </div>
+          </div>
+
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Discharge ID</th>
+                <th>Patient Details</th>
+                <th>Final Clinical Diagnosis</th>
+                <th>Hospital Course Summary</th>
+                <th>Discharge Date</th>
+                <th>Scheduled Follow-up</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="dischargeTableBody"></tbody>
+          </table>
+        </div>
+      </main>
+
+      <!-- App Footer -->
+      <footer class="app-footer">
+        <div>&copy; 2026 <b>Medi Cloud Hospital</b> — "Smarter Healthcare. Connected Care."</div>
+        <div>Prototype Version 1.0.0</div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Generate Discharge Modal -->
+  <div class="modal-overlay" id="dischargeModal">
+    <div class="modal-content modal-lg">
+      <div class="modal-header">
+        <div class="modal-title"><i class="fa-solid fa-file-medical"></i> Generate Inpatient Discharge Summary</div>
+        <button class="btn-close-modal" onclick="Utils.closeModal('dischargeModal')">&times;</button>
+      </div>
+      <form id="dischargeForm" onsubmit="Discharge.saveDischarge(event)">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group full-width">
+              <label class="form-label">Select Active Admitted Inpatient <span class="req">*</span></label>
+              <select id="disPatientSelect" class="form-control" required></select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Discharge Date <span class="req">*</span></label>
+              <input type="date" id="disDateInput" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Scheduled OPD Follow-up Date</label>
+              <input type="text" id="disFollowUpInput" class="form-control" placeholder="e.g. 7 Days in OPD 101, Dr. Goel">
+            </div>
+
+            <div class="form-group full-width">
+              <label class="form-label">Final Discharge Diagnosis <span class="req">*</span></label>
+              <input type="text" id="disDiagnosisInput" class="form-control" placeholder="e.g. Acute Appendicitis post Laparoscopic Appendectomy" required>
+            </div>
+
+            <div class="form-group full-width">
+              <label class="form-label">Hospital Course & Clinical Treatment Summary <span class="req">*</span></label>
+              <textarea id="disSummaryInput" class="form-control" style="min-height: 90px;" placeholder="Describe inpatient stay, clinical procedures performed, surgical notes, patient response..." required></textarea>
+            </div>
+
+            <div class="form-group full-width">
+              <label class="form-label">Doctor's Discharge Advice & Post-Discharge Medications</label>
+              <textarea id="disAdviceInput" class="form-control" placeholder="Prescribed discharge medications, wound dressings, dietary cautions..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="Utils.closeModal('dischargeModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Complete Discharge & Free Bed</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Print Discharge Modal -->
+  <div class="modal-overlay" id="printDischargeModal">
+    <div class="modal-content modal-lg">
+      <div class="modal-header">
+        <div class="modal-title"><i class="fa-solid fa-file-lines"></i> Official Discharge Certificate</div>
+        <button class="btn-close-modal" onclick="Utils.closeModal('printDischargeModal')">&times;</button>
+      </div>
+      <div class="modal-body" id="dischargePrintContainer"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="Utils.printElement('printableDischargeDoc')">
+          <i class="fa-solid fa-print"></i> Print Discharge Summary
+        </button>
+        <button type="button" class="btn btn-primary" onclick="Utils.closeModal('printDischargeModal')">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="js/demo-data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/discharge.js"></script>
+</body>
+</html>

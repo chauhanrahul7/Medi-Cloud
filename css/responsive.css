@@ -1,0 +1,142 @@
+/* ==========================================================================
+   MEDI CLOUD — Responsive Breakpoints & Mobile Drawer
+   ========================================================================== */
+
+/* Mobile Sidebar Backdrop Overlay */
+.sidebar-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(3px);
+  z-index: 99;
+  display: none;
+}
+
+.sidebar-overlay.active {
+  display: block;
+}
+
+/* Medium Screens & Tablets (max-width: 1100px) */
+@media (max-width: 1100px) {
+  .dashboard-grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-grid-3 {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .blood-bank-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Small Screens / Mobile View (max-width: 992px) */
+@media (max-width: 992px) {
+  .app-sidebar {
+    transform: translateX(-100%);
+    width: 280px;
+  }
+
+  .app-sidebar.sidebar-open {
+    transform: translateX(0);
+  }
+
+  .app-main {
+    margin-left: 0 !important;
+  }
+
+  .topbar-search {
+    display: none; /* Accessible via mobile search modal */
+  }
+
+  .topbar-date {
+    display: none;
+  }
+
+  .page-content {
+    padding: 1.25rem;
+    gap: 1.25rem;
+  }
+
+  .dashboard-grid-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-grid-even {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Mobile Devices (max-width: 640px) */
+@media (max-width: 640px) {
+  .app-topbar {
+    padding: 0 1rem;
+  }
+
+  .hospital-badge span {
+    display: none;
+  }
+
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .page-actions {
+    width: 100%;
+  }
+
+  .page-actions .btn {
+    flex: 1;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .quick-actions-bar {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .oxygen-stat-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .modal-content {
+    max-height: 95vh;
+  }
+
+  .modal-body {
+    padding: 1rem;
+  }
+
+  .modal-footer {
+    padding: 0.75rem 1rem;
+  }
+
+  .table-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .table-filter-group {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .table-search-input {
+    min-width: 100%;
+  }
+
+  .blood-bank-grid {
+    grid-template-columns: 1fr;
+  }
+}
